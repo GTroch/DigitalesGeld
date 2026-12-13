@@ -146,6 +146,12 @@ nav.st a{flex:none;padding:10px 14px;border-radius:9px;text-decoration:none;colo
   </div>
  </div>
  <style>
+ .utxo{display:flex;gap:10px;align-items:center;border:2px solid var(--btc);border-radius:10px;padding:8px 14px;background:var(--softb);cursor:pointer;min-height:44px}.utxo input{width:20px;height:20px}
+ .txflow{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1.2fr);gap:8px;align-items:center;margin-top:12px}
+ .txflow .col2{display:flex;flex-direction:column;gap:6px}.txflow .it{border-radius:9px;padding:8px 10px;font-size:14px;font-weight:600}
+ .txflow .in{background:var(--softb);border:1px solid var(--btc)}.txflow .out{background:var(--soft);border:1px solid var(--eu)}.txflow .fee{background:var(--bg);border:1px dashed var(--mute);font-weight:500}
+ .txflow .ar{font-size:26px;text-align:center;color:var(--mute)}
+ @media(max-width:560px){.txflow{grid-template-columns:minmax(0,1fr)}.txflow .ar{transform:rotate(90deg)}}
  .kw h3.sub{font-size:24px;margin-top:28px}
  .ana{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
  .ana .card{border-top:5px solid var(--btc)}.ana .card.pub{border-top-color:var(--eu)}
@@ -180,8 +186,20 @@ nav.st a{flex:none;padding:10px 14px;border-radius:9px;text-decoration:none;colo
    <button class="btn o" id="kgen">Schlüsselpaar für Alice erzeugen</button>
    <div id="kout"></div></div></div>
   <div class="stp lock" id="s2"><div class="n">2</div><div><h4>Adresse ableiten</h4><p class="note">Aus dem öffentlichen Schlüssel wird mit Hashfunktionen eine kürzere Adresse. Sie ist wie eine IBAN: Du darfst sie weitergeben. Bei Bitcoin: SHA-256, danach RIPEMD-160 und eine Prüfsumme gegen Tippfehler. Hier vereinfacht: die ersten 40 Zeichen des SHA-256-Hashs.</p><div id="aout" class="note">wartet auf Schritt 1</div></div></div>
-  <div class="stp lock" id="s3"><div class="n">3</div><div><h4>Transaktion zusammenstellen</h4><p class="note">Bitcoin kennt keinen Kontostand, sondern nur frühere Eingänge, die man noch nicht ausgegeben hat. Alice besitzt zwei: 300 und 220 Satoshi. Sie verbraucht beide, zahlt Ben, schickt sich das <b>Wechselgeld</b> selbst zurück und lässt eine <b>Gebühr</b> für den Miner übrig – wie beim Bezahlen mit einem 50-€-Schein.</p>
-   <label class="note">Betrag an Ben (Satoshi): <input id="tamt" type="number" min="1" max="500" value="400" style="width:7em;min-height:40px;border-radius:8px;border:1px solid var(--line);padding:4px 8px;background:var(--paper);color:var(--ink)"></label>
+  <div class="stp lock" id="s3"><div class="n">3</div><div><h4>Transaktion zusammenstellen – warum eigentlich?</h4>
+   <p class="note"><b>Bei der Bank</b> sagst du nur: „100 € an Ben“. Die Bank kennt deinen Kontostand und zieht den Betrag einfach ab. <b>Bei Bitcoin gibt es niemanden, der einen Kontostand führt.</b> Die Blockchain speichert nur Zahlungen: „An Adresse X gingen 300 Satoshi.“ Dein „Guthaben“ ist die Summe aller Beträge, die du bekommen und noch nicht weitergegeben hast. Diese Beträge heißen <b>unverbrauchte Eingänge</b>.</p>
+   <div class="ana" style="margin:8px 0">
+    <div class="card" style="border-top-color:var(--btc)"><b>Eingänge sind wie Geldscheine</b><p class="note" style="margin:6px 0 0">Jeder Eingang kann nur <b>als Ganzes</b> ausgegeben werden – wie ein 50-€-Schein, den man nicht zerreißen kann. Wer 30 € zahlt, gibt den ganzen Schein und bekommt 20 € Wechselgeld.</p></div>
+    <div class="card pub"><b>Darum baut die Wallet die Zahlung selbst</b><p class="note" style="margin:6px 0 0">Die Transaktion muss sagen: <b>welche</b> Eingänge ausgegeben werden (der Beweis, dass das Geld existiert und Alice gehört), <b>wer</b> wie viel bekommt – und dass der Rest als Wechselgeld zurück an Alice geht.</p></div>
+   </div>
+   <p class="note">Alles, was Eingänge minus Ausgänge übrig lassen, bekommt der Miner als <b>Gebühr</b> – sie steht nicht als eigene Zeile da. Vergisst man das Wechselgeld, wäre der ganze Rest Gebühr! Echte Wallet-Apps erledigen das automatisch; im Hintergrund passiert genau das hier.</p>
+   <p style="margin:10px 0 4px"><b>Alices unverbrauchte Eingänge</b> – wähle aus, welche sie ausgibt:</p>
+   <div class="row" id="utxos">
+    <label class="utxo"><input type="checkbox" id="u1" checked><span><b>300 Satoshi</b><br><span class="note">von Tom, Zahlung a3f9…</span></span></label>
+    <label class="utxo"><input type="checkbox" id="u2" checked><span><b>220 Satoshi</b><br><span class="note">von Lena, Zahlung 7c21…</span></span></label>
+   </div>
+   <div class="row" style="margin-top:8px"><label class="note">Betrag an Ben (Satoshi): <input id="tamt" type="number" min="1" max="500" value="400" style="width:7em;min-height:40px;border-radius:8px;border:1px solid var(--line);padding:4px 8px;background:var(--paper);color:var(--ink)"></label><span class="note">Gebühr für den Miner: 20 Satoshi</span></div>
+   <div class="txflow" id="txflow"></div>
    <div id="tout" class="note">wartet auf Schritt 2</div></div></div>
   <div class="stp lock" id="s4"><div class="n">4</div><div><h4>Signieren mit dem privaten Schlüssel</h4><p class="note">Die Wallet berechnet den Hash der Transaktion (ihren Fingerabdruck) und daraus mit dem privaten Schlüssel die <b>digitale Signatur</b>. Wichtig: Die Transaktion wird <b>nicht verschlüsselt</b> – jeder kann sie lesen. Sie wird nur fälschungssicher „versiegelt“.</p>
    <button class="btn o" id="ksign" disabled>Transaktion signieren</button><div id="sout"></div></div></div>
@@ -419,10 +437,21 @@ const BEN='demo1'+sha256('Ben').slice(0,40);
 const fmt=(h,n=64)=>h.match(new RegExp(`.{1,${n}}`,'g')).join('\n');
 function unlock(n){const e=$('#s'+n);e.classList.remove('lock');$('#s'+(n-1)).classList.add('done')}
 if(!SUB){$('#kout').innerHTML='<p class="badc">Dein Browser stellt hier keine Krypto-Funktionen bereit. Öffne die Seite über https oder in einem aktuellen Browser.</p>';$('#kgen').disabled=true}
-function buildTx(){const amt=Math.max(1,Math.min(500,parseInt($('#tamt').value)||0));const fee=20,change=520-amt-fee;
- txOrig=`Transaktion\nVon:       ${addrA}\nEingang 1: 300 Satoshi (unverbraucht)\nEingang 2: 220 Satoshi (unverbraucht)\nAn Ben:    ${amt} Satoshi → ${BEN}\nWechselgeld zurück an Alice: ${change} Satoshi\nGebühr für den Miner: ${fee} Satoshi`;
- $('#tout').innerHTML=`<div class="hexbox" style="white-space:pre-wrap">${esc(txOrig)}</div>`+(change<0?'<p class="badc">Zu wenig Deckung: Die Eingänge reichen nicht. Kein Knoten würde das annehmen.</p>':`<p class="note">Kontrolle: ${amt} + ${change} + ${fee} = 520 Satoshi = Summe der Eingänge.</p>`);
- $('#ksign').disabled=change<0;sigA=null;$('#sout').innerHTML='';}
+function buildTx(){const amt=Math.max(1,Math.min(5000,parseInt($('#tamt').value)||0));const fee=20;
+ const ins=[];if($('#u1').checked)ins.push(['Eingang 1',300,'von Tom']);if($('#u2').checked)ins.push(['Eingang 2',220,'von Lena']);
+ const sum=ins.reduce((a,x)=>a+x[1],0);const change=sum-amt-fee;
+ $('#txflow').innerHTML=`<div class="col2">${ins.length?ins.map(x=>`<div class="it in">${x[0]}: ${x[1]} Satoshi <span class="note">(${x[2]})</span></div>`).join(''):'<div class="it fee">kein Eingang gewählt</div>'}<div class="note">Summe: ${sum} Satoshi</div></div><div class="ar">→</div>
+  <div class="col2"><div class="it out">An Ben: ${amt} Satoshi</div>${change>0?`<div class="it out">Wechselgeld zurück an Alice: ${change} Satoshi</div>`:''}<div class="it fee">Rest = Gebühr für den Miner: ${change>=0?fee:'–'} Satoshi</div></div>`;
+ let msg='';
+ if(!ins.length)msg='<p class="badc">Ohne Eingang gibt es kein Geld, das Alice ausgeben könnte.</p>';
+ else if(change<0)msg=`<p class="badc">Nicht gedeckt: Die gewählten Eingänge (${sum} Satoshi) reichen nicht für ${amt} + ${fee} Satoshi Gebühr. Kein Knoten würde diese Zahlung annehmen – Bitcoin kennt keinen Dispo.</p>`;
+ else{const one=[300,220].find(v=>v>=amt+fee);msg=`<p class="note">Kontrolle: ${sum} Satoshi rein = ${amt} an Ben + ${change} Wechselgeld + ${fee} Gebühr.</p>`;
+  if(ins.length===2&&one)msg+=`<p class="note">Tipp: Für ${amt} Satoshi hätte auch ein einzelner Eingang (${one} Satoshi) gereicht – probiere es aus.</p>`;
+  if(change===0)msg+='<p class="note">Kein Wechselgeld nötig – die Eingänge gehen genau auf.</p>'}
+ txOrig=ins.length&&change>=0?`Transaktion\nVon:       ${addrA}\n${ins.map(x=>`${x[0]}: ${x[1]} Satoshi (unverbraucht, ${x[2]})`).join('\n')}\nAn Ben:    ${amt} Satoshi → ${BEN}${change>0?`\nWechselgeld zurück an Alice: ${change} Satoshi`:''}\n(Rest = Gebühr für den Miner: ${fee} Satoshi)`:'';
+ $('#tout').innerHTML=msg+(txOrig?`<p class="note" style="margin-top:8px">So sieht die fertige Transaktion aus:</p><div class="hexbox" style="white-space:pre-wrap">${esc(txOrig)}</div>`:'');
+ $('#ksign').disabled=!txOrig;sigA=null;$('#sout').innerHTML='';['#kver','#kmal','#korig','#kblock'].forEach(x=>$(x).disabled=true);$('#txedit').value='';$('#vout').innerHTML='';
+ ['#s4','#s5','#s6'].forEach(x=>$(x).classList.remove('done'));$('#s5').classList.add('lock');$('#s6').classList.add('lock');conf=0;$('#bconf').textContent=''}
 $('#kgen').addEventListener('click',async()=>{try{KA=await SUB.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);KM=await SUB.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
  const jwk=await SUB.exportKey('jwk',KA.privateKey);pubHex=hex(await SUB.exportKey('raw',KA.publicKey));
  $('#kout').innerHTML=`<p><span class="tag g">geheim</span><b>Privater Schlüssel</b> (eine Zahl mit bis zu 78 Dezimalstellen, hier hexadezimal geschrieben):</p><div class="hexbox secret">${b64h(jwk.d)}</div>
@@ -431,7 +460,7 @@ $('#kgen').addEventListener('click',async()=>{try{KA=await SUB.generateKey({name
  addrA='demo1'+sha256(pubHex).slice(0,40);$('#aout').innerHTML=`<div class="hexbox">SHA-256(öffentlicher Schlüssel) = ${sha256(pubHex)}</div><p><span class="tag o">öffentlich</span><b>Adresse von Alice:</b></p><div class="hexbox">${addrA}</div>`;
  unlock(2);unlock(3);$('#s2').classList.add('done');buildTx();$('#s4').classList.remove('lock');['#kver','#kmal','#korig','#kblock'].forEach(x=>$(x).disabled=true);$('#txedit').value='';$('#vout').innerHTML='';$('#bconf').textContent='';conf=0;
  }catch(err){$('#kout').innerHTML='<p class="badc">Schlüsselerzeugung nicht möglich: '+esc(err.message)+'</p>'}});
-$('#tamt').addEventListener('input',()=>{if(addrA)buildTx()});
+['#tamt','#u1','#u2'].forEach(x=>$(x).addEventListener(x==='#tamt'?'input':'change',()=>{if(addrA)buildTx()}));
 $('#ksign').addEventListener('click',async()=>{const h=sha256(txOrig);sigA=await SUB.sign({name:'ECDSA',hash:'SHA-256'},KA.privateKey,enc8.encode(txOrig));
  $('#sout').innerHTML=`<p class="note">1) Hash der Transaktion (Fingerabdruck):</p><div class="hexbox">${h}</div><p class="note">2) Signatur = Rechnung aus Hash und <b>privatem Schlüssel</b> (zwei Zahlen r und s):</p><div class="hexbox">${hex(sigA)}</div><p class="note">Ändert sich auch nur ein Zeichen der Transaktion, passt diese Signatur nicht mehr. Selbst Alice erzeugt beim erneuten Signieren eine andere Signatur (Zufallsanteil) – gültig sind beide.</p>`;
  $('#s4').classList.add('done');$('#s5').classList.remove('lock');$('#txedit').value=txOrig;['#kver','#kmal','#korig'].forEach(x=>$(x).disabled=false)});
