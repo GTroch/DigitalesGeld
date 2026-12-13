@@ -145,7 +145,88 @@ nav.st a{flex:none;padding:10px 14px;border-radius:9px;text-decoration:none;colo
    <div class="fb" id="wfb"></div>
   </div>
  </div>
- <div class="card" style="margin-top:16px"><h3>Wer prüft eigentlich? Der Double-Spending-Test</h3>
+ <style>
+ .kw h3.sub{font-size:24px;margin-top:28px}
+ .ana{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+ .ana .card{border-top:5px solid var(--btc)}.ana .card.pub{border-top-color:var(--eu)}
+ .steps{display:flex;flex-direction:column;gap:12px;margin-top:12px;counter-reset:st}
+ .stp{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+ .stp .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--eu);font-family:Archivo;font-weight:800;font-size:20px}
+ .stp.done .n{background:var(--eu);color:#fff}.stp.lock{opacity:.5}
+ .stp h4{font-family:Archivo;font-size:18px;margin:2px 0 6px}
+ .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;margin-right:6px}.tag.g{background:var(--softb);color:var(--btc)}.tag.o{background:var(--soft);color:var(--eu)}
+ .hexbox{font-family:"IBM Plex Mono",monospace;font-size:12.5px;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0}
+ .hexbox.secret{background:var(--softb)}
+ .txed{width:100%;min-height:150px;font-family:"IBM Plex Mono",monospace;font-size:13px;border-radius:8px;border:1px solid var(--line);padding:8px 10px;background:var(--bg);color:var(--ink)}
+ .vres{font-weight:700;font-size:17px;padding:10px 12px;border-radius:10px;margin-top:8px}.vres.y{background:light-dark(#e6f6ee,#123526);color:var(--ok)}.vres.n{background:light-dark(#fdeaea,#3a1619);color:var(--bad)}
+ .cmp{width:100%;border-collapse:collapse;background:var(--paper);font-size:15px}.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}.cmp thead th{background:var(--soft)}
+ .cmp th:first-child{width:18%}
+ .lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+ .lane{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}.lane ol{margin:6px 0;padding-left:1.3em}.lane li{margin:4px 0}
+ .brute{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+ .brute input{width:100%;accent-color:var(--btc);height:28px}
+ @media(max-width:760px){.ana,.lanes,.brute{grid-template-columns:minmax(0,1fr)}.stp{grid-template-columns:minmax(0,1fr)}}
+ </style>
+ <div class="kw">
+ <h3 class="sub">Wie funktioniert eine Bitcoin-Überweisung genau? Privater und öffentlicher Schlüssel</h3>
+ <p class="lead">Bitcoin nutzt <b>asymmetrische Kryptografie</b>: Jede Person hat ein Schlüsselpaar. Beide Schlüssel sind riesige Zahlen, die mathematisch zusammengehören. Aus dem privaten Schlüssel lässt sich der öffentliche leicht berechnen – umgekehrt ist das praktisch unmöglich (<b>Einwegfunktion</b>).</p>
+ <div class="ana">
+  <div class="card"><span class="tag g">geheim</span><b>Privater Schlüssel = dein Siegelring</b><p class="note" style="margin:6px 0 0">Nur wer den Ring hat, kann eine Zahlung „versiegeln“ (signieren). Er verlässt nie deine Wallet – auch beim Bezahlen wird er nicht übertragen.</p></div>
+  <div class="card pub"><span class="tag o">öffentlich</span><b>Öffentlicher Schlüssel = Abdruck des Siegels</b><p class="note" style="margin:6px 0 0">Jeder kann damit prüfen, ob ein Siegel echt ist – aber niemand kann damit selbst siegeln. Aus ihm wird deine Adresse berechnet.</p></div>
+ </div>
+ <div class="task"><b>Aufgabe 4d:</b> Gehe die sechs Schritte durch. Notiere zu jedem Schritt, was <b>geheim</b> bleibt und was <b>öffentlich</b> wird. Teste in Schritt 5, was passiert, wenn jemand den Betrag nachträglich ändert. Die Technik ist echt: Dein Browser rechnet mit demselben Verfahren (Elliptische-Kurven-Signatur, ECDSA), das Bitcoin nutzt – nur mit einer anderen Kurve (P-256 statt secp256k1).</div>
+ <div class="steps" id="steps">
+  <div class="stp" id="s1"><div class="n">1</div><div><h4>Schlüsselpaar erzeugen</h4><p class="note">Die Wallet würfelt eine Zufallszahl mit 256 Bit – den privaten Schlüssel. Daraus berechnet sie den öffentlichen Schlüssel. Echte Wallets zeigen dir dafür 12 oder 24 Wiederherstellungswörter: Aus ihnen lässt sich der private Schlüssel jederzeit neu berechnen.</p>
+   <button class="btn o" id="kgen">Schlüsselpaar für Alice erzeugen</button>
+   <div id="kout"></div></div></div>
+  <div class="stp lock" id="s2"><div class="n">2</div><div><h4>Adresse ableiten</h4><p class="note">Aus dem öffentlichen Schlüssel wird mit Hashfunktionen eine kürzere Adresse. Sie ist wie eine IBAN: Du darfst sie weitergeben. Bei Bitcoin: SHA-256, danach RIPEMD-160 und eine Prüfsumme gegen Tippfehler. Hier vereinfacht: die ersten 40 Zeichen des SHA-256-Hashs.</p><div id="aout" class="note">wartet auf Schritt 1</div></div></div>
+  <div class="stp lock" id="s3"><div class="n">3</div><div><h4>Transaktion zusammenstellen</h4><p class="note">Bitcoin kennt keinen Kontostand, sondern nur frühere Eingänge, die man noch nicht ausgegeben hat. Alice besitzt zwei: 300 und 220 Satoshi. Sie verbraucht beide, zahlt Ben, schickt sich das <b>Wechselgeld</b> selbst zurück und lässt eine <b>Gebühr</b> für den Miner übrig – wie beim Bezahlen mit einem 50-€-Schein.</p>
+   <label class="note">Betrag an Ben (Satoshi): <input id="tamt" type="number" min="1" max="500" value="400" style="width:7em;min-height:40px;border-radius:8px;border:1px solid var(--line);padding:4px 8px;background:var(--paper);color:var(--ink)"></label>
+   <div id="tout" class="note">wartet auf Schritt 2</div></div></div>
+  <div class="stp lock" id="s4"><div class="n">4</div><div><h4>Signieren mit dem privaten Schlüssel</h4><p class="note">Die Wallet berechnet den Hash der Transaktion (ihren Fingerabdruck) und daraus mit dem privaten Schlüssel die <b>digitale Signatur</b>. Wichtig: Die Transaktion wird <b>nicht verschlüsselt</b> – jeder kann sie lesen. Sie wird nur fälschungssicher „versiegelt“.</p>
+   <button class="btn o" id="ksign" disabled>Transaktion signieren</button><div id="sout"></div></div></div>
+  <div class="stp lock" id="s5"><div class="n">5</div><div><h4>Ins Netz senden – die Knoten prüfen mit dem öffentlichen Schlüssel</h4><p class="note">Die Wallet schickt Transaktion, Signatur und öffentlichen Schlüssel an das Netz. Jeder Knoten prüft: Passt die Signatur zu genau diesem Inhalt und diesem öffentlichen Schlüssel? Passt der öffentliche Schlüssel zur Absenderadresse? Sind die Eingänge gedeckt und unverbraucht? Ändere testweise den Betrag im Feld und prüfe erneut.</p>
+   <textarea class="txed" id="txedit" spellcheck="false" aria-label="Transaktion, wie sie im Netz ankommt"></textarea>
+   <div class="row"><button class="btn" id="kver" disabled>Signatur prüfen</button><button class="btn ghost" id="kmal" disabled>Mallory signiert mit seinem eigenen Schlüssel</button><button class="btn ghost" id="korig" disabled>Original wiederherstellen</button></div>
+   <div id="vout"></div></div></div>
+  <div class="stp lock" id="s6"><div class="n">6</div><div><h4>Aufnahme in einen Block und Bestätigungen</h4><p class="note">Gültige Transaktionen warten im „Wartesaal“ der Knoten (Mempool). Ein Miner packt sie in seinen nächsten Block (Station 3) und bekommt die Gebühren. Mit jedem weiteren Block darüber wird ein Rückgängigmachen unwahrscheinlicher. Viele Händler warten deshalb auf 6 Bestätigungen – rund eine Stunde.</p>
+   <div class="row"><button class="btn o ghost" id="kblock" disabled>Nächster Block (≈ 10 Minuten)</button><span id="bconf" class="note"></span></div></div></div>
+ </div>
+
+ <h3 class="sub">Wie lange bräuchte ein Dieb, um den privaten Schlüssel zu erraten?</h3>
+ <div class="brute card">
+  <div><label for="brate" class="note">Angenommene Rechenleistung des Diebs: <b id="bratel"></b> Versuche pro Sekunde</label><input type="range" id="brate" min="6" max="24" value="18"><p class="note">Es gibt rund 10<sup>77</sup> mögliche private Schlüssel (2<sup>256</sup>). Im Schnitt muss man die Hälfte durchprobieren.</p></div>
+  <div><div class="note">Benötigte Zeit im Durchschnitt</div><div class="big" style="font-size:clamp(24px,3.4vw,34px)" id="bres"></div><div class="note" id="bcmp"></div></div>
+ </div>
+ <p class="note">Deshalb greifen Betrüger nicht den Schlüssel an, sondern die Menschen: gefälschte Wallet-Apps, Phishing-Seiten, die nach den Wiederherstellungswörtern fragen, oder falscher „Support“. Die Mathematik ist sicher – der Mensch ist die Schwachstelle.</p>
+
+ <h3 class="sub">Vergleich: Bitcoin oder Online-Banking und PayPal?</h3>
+ <div class="lanes">
+  <div class="lane"><b style="color:var(--eu)">Online-Überweisung / PayPal / Kartenzahlung im Shop</b><ol>
+   <li>Du meldest dich mit Passwort an und bestätigst mit einem zweiten Faktor (TAN, Banking-App, Fingerabdruck) – vorgeschrieben als „starke Kundenauthentifizierung“.</li>
+   <li>Die Verbindung ist per HTTPS verschlüsselt – auch dabei steckt asymmetrische Kryptografie mit öffentlichen und privaten Schlüsseln.</li>
+   <li>Die Bank bzw. der Anbieter prüft in der <b>eigenen Datenbank</b>, ob dein Konto gedeckt ist.</li>
+   <li>Sie bucht bei dir ab und schreibt dem Empfänger gut (bzw. schickt das Geld an seine Bank).</li>
+   <li>Bei Betrug oder Fehlern gibt es Ansprechpartner: Rückbuchung, Erstattung, Käuferschutz.</li></ol></div>
+  <div class="lane"><b style="color:var(--btc)">Bitcoin</b><ol>
+   <li>Deine Wallet signiert die Zahlung mit deinem privaten Schlüssel – ohne Anmeldung bei irgendwem.</li>
+   <li>Die Transaktion ist nicht verschlüsselt, sondern öffentlich lesbar und signiert.</li>
+   <li>Tausende Knoten prüfen in ihrer <b>eigenen Kopie der Blockchain</b> Signatur und Deckung.</li>
+   <li>Ein Miner schreibt die Zahlung in den nächsten Block; danach gilt sie für alle.</li>
+   <li>Niemand kann zurückbuchen – es gibt keinen Ansprechpartner.</li></ol></div>
+ </div>
+ <div class="scroll" style="margin-top:14px"><table class="cmp stack"><thead><tr><th>Frage</th><th>Online-Banking, Karte, PayPal</th><th>Bitcoin</th></tr></thead><tbody>
+  <tr><th>Wer führt das Kontobuch?</th><td>die Bank bzw. der Anbieter – zentral</td><td>alle Knoten gemeinsam – dezentral (Blockchain)</td></tr>
+  <tr><th>Wie beweise ich, dass ich zahlen darf?</th><td>Anmeldung mit Passwort/PIN plus zweitem Faktor; die Bank vergleicht mit ihren gespeicherten Daten</td><td>digitale Signatur mit dem privaten Schlüssel; jeder kann sie mit dem öffentlichen Schlüssel prüfen</td></tr>
+  <tr><th>Wer kennt mein Geheimnis?</th><td>Du gibst Passwort/TAN an die Bank weiter; die Bank kann sie prüfen</td><td>niemand – der private Schlüssel verlässt nie die Wallet</td></tr>
+  <tr><th>Wer prüft die Deckung?</th><td>die Bank, in Sekunden</td><td>jeder Knoten; endgültig erst mit der Aufnahme in einen Block (≈ 10 Min.)</td></tr>
+  <tr><th>Passwort / Schlüssel vergessen?</th><td>neue Zugangsdaten bei der Bank beantragen</td><td>ohne Wiederherstellungswörter ist das Geld für immer verloren</td></tr>
+  <tr><th>Betrug oder Fehlbuchung?</th><td>Erstattung bei nicht autorisierter Zahlung, Rückbuchung, Käuferschutz</td><td>keine Rückbuchung möglich</td></tr>
+  <tr><th>Wer sieht die Zahlung?</th><td>Bank/Anbieter und Empfänger</td><td>alle – mit Adressen statt Namen (pseudonym)</td></tr>
+  <tr><th>Wem muss ich vertrauen?</th><td>der Bank bzw. dem Anbieter (beaufsichtigt, z. B. von der BaFin)</td><td>der Mathematik, der Software und der Mehrheit der Rechenleistung</td></tr>
+ </tbody></table></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Zum Schluss: Wie verhindert das Netz Betrug? Der Double-Spending-Test</h3>
   <p class="note">Ohne Bank muss das Netz selbst verhindern, dass jemand dasselbe Geld zweimal ausgibt („Double Spending“). Jeder Prüf-Computer (Knoten) testet jede neue Zahlung: <b>1</b> Passt die digitale Signatur zum Absender? <b>2</b> Hat der Absender genug eingegangene Beträge? <b>3</b> Wurden diese Eingänge noch nicht ausgegeben? Rechne in Satoshi: 1 Bitcoin = 100 Millionen Satoshi.</p>
   <div class="task" style="margin-top:8px"><b>Aufgabe 4c:</b> Alice hat zwei unverbrauchte Eingänge (300 und 220 Satoshi). Probiere alle drei Zahlungen aus. Welche Prüfung schlägt jeweils fehl?</div>
   <div class="row"><button class="btn o ghost" data-ds="ok">Alice zahlt Bob 220 Satoshi</button><button class="btn o ghost" data-ds="double">Alice zahlt dieselben Satoshi nochmal an Carol</button><button class="btn o ghost" data-ds="fake">Mallory fälscht eine Zahlung von Alice</button><button class="btn ghost" data-ds="reset">Neu starten</button></div>
@@ -330,6 +411,42 @@ $('#wtypo').addEventListener('click',()=>{$('#wto').value='bc1q-ben-91c2e7a05d4f
 $('#wlose').addEventListener('click',()=>{lost=true;$('#wkey').innerHTML='<span class="badc">verloren – kein Backup</span>';$('#wfb').innerHTML=`<b class="badc">Handy weg, kein Backup der Wiederherstellungswörter:</b> Deine ${wb.toLocaleString('de-DE',{maximumFractionDigits:5})} BTC liegen weiter in der Blockchain, aber niemand kann sie je wieder bewegen. Bei einem Girokonto würde die Bank dir einfach neue Zugangsdaten geben.`});
 $('#wreset').addEventListener('click',()=>{wb=0.002;lost=false;$('#wto').value='bc1q-ben-91c2e7a05d44f';$('#wamt').value='0,0005';$('#wkey').innerHTML='•••••••••••••••• <button class="btn o ghost" id="wshow2" style="min-height:32px;padding:2px 10px;font-size:13px">zeigen</button>';$('#wshow2').onclick=()=>$('#wshow').click();$('#wfb').textContent='';wdraw()});
 wdraw();
+/* ---------- Schlüssel-Werkstatt ---------- */
+const SUB=globalThis.crypto&&crypto.subtle;const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const b64h=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return [...atob(s)].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')};
+const enc8=new TextEncoder();let KA=null,KM=null,pubHex='',addrA='',txOrig='',sigA=null,conf=0;
+const BEN='demo1'+sha256('Ben').slice(0,40);
+const fmt=(h,n=64)=>h.match(new RegExp(`.{1,${n}}`,'g')).join('\n');
+function unlock(n){const e=$('#s'+n);e.classList.remove('lock');$('#s'+(n-1)).classList.add('done')}
+if(!SUB){$('#kout').innerHTML='<p class="badc">Dein Browser stellt hier keine Krypto-Funktionen bereit. Öffne die Seite über https oder in einem aktuellen Browser.</p>';$('#kgen').disabled=true}
+function buildTx(){const amt=Math.max(1,Math.min(500,parseInt($('#tamt').value)||0));const fee=20,change=520-amt-fee;
+ txOrig=`Transaktion\nVon:       ${addrA}\nEingang 1: 300 Satoshi (unverbraucht)\nEingang 2: 220 Satoshi (unverbraucht)\nAn Ben:    ${amt} Satoshi → ${BEN}\nWechselgeld zurück an Alice: ${change} Satoshi\nGebühr für den Miner: ${fee} Satoshi`;
+ $('#tout').innerHTML=`<div class="hexbox" style="white-space:pre-wrap">${esc(txOrig)}</div>`+(change<0?'<p class="badc">Zu wenig Deckung: Die Eingänge reichen nicht. Kein Knoten würde das annehmen.</p>':`<p class="note">Kontrolle: ${amt} + ${change} + ${fee} = 520 Satoshi = Summe der Eingänge.</p>`);
+ $('#ksign').disabled=change<0;sigA=null;$('#sout').innerHTML='';}
+$('#kgen').addEventListener('click',async()=>{try{KA=await SUB.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);KM=await SUB.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+ const jwk=await SUB.exportKey('jwk',KA.privateKey);pubHex=hex(await SUB.exportKey('raw',KA.publicKey));
+ $('#kout').innerHTML=`<p><span class="tag g">geheim</span><b>Privater Schlüssel</b> (eine Zahl mit bis zu 78 Dezimalstellen, hier hexadezimal geschrieben):</p><div class="hexbox secret">${b64h(jwk.d)}</div>
+  <p><span class="tag o">öffentlich</span><b>Öffentlicher Schlüssel</b> (ein Punkt auf einer elliptischen Kurve: x- und y-Koordinate):</p><div class="hexbox">${pubHex}</div>
+  <p class="note">Klicke nochmal: Jedes Mal entsteht ein völlig neues, zufälliges Paar. Dass zwei Menschen zufällig dasselbe Paar erzeugen, ist praktisch ausgeschlossen.</p>`;
+ addrA='demo1'+sha256(pubHex).slice(0,40);$('#aout').innerHTML=`<div class="hexbox">SHA-256(öffentlicher Schlüssel) = ${sha256(pubHex)}</div><p><span class="tag o">öffentlich</span><b>Adresse von Alice:</b></p><div class="hexbox">${addrA}</div>`;
+ unlock(2);unlock(3);$('#s2').classList.add('done');buildTx();$('#s4').classList.remove('lock');['#kver','#kmal','#korig','#kblock'].forEach(x=>$(x).disabled=true);$('#txedit').value='';$('#vout').innerHTML='';$('#bconf').textContent='';conf=0;
+ }catch(err){$('#kout').innerHTML='<p class="badc">Schlüsselerzeugung nicht möglich: '+esc(err.message)+'</p>'}});
+$('#tamt').addEventListener('input',()=>{if(addrA)buildTx()});
+$('#ksign').addEventListener('click',async()=>{const h=sha256(txOrig);sigA=await SUB.sign({name:'ECDSA',hash:'SHA-256'},KA.privateKey,enc8.encode(txOrig));
+ $('#sout').innerHTML=`<p class="note">1) Hash der Transaktion (Fingerabdruck):</p><div class="hexbox">${h}</div><p class="note">2) Signatur = Rechnung aus Hash und <b>privatem Schlüssel</b> (zwei Zahlen r und s):</p><div class="hexbox">${hex(sigA)}</div><p class="note">Ändert sich auch nur ein Zeichen der Transaktion, passt diese Signatur nicht mehr. Selbst Alice erzeugt beim erneuten Signieren eine andere Signatur (Zufallsanteil) – gültig sind beide.</p>`;
+ $('#s4').classList.add('done');$('#s5').classList.remove('lock');$('#txedit').value=txOrig;['#kver','#kmal','#korig'].forEach(x=>$(x).disabled=false)});
+async function verify(sig,who){const t=$('#txedit').value;const ok=await SUB.verify({name:'ECDSA',hash:'SHA-256'},KA.publicKey,sig,enc8.encode(t));const changed=t!==txOrig;
+ $('#vout').innerHTML=`<div class="vres ${ok?'y':'n'}">${ok?'✓ Signatur gültig – alle Knoten nehmen die Zahlung an.':'✗ Signatur ungültig – alle Knoten lehnen ab.'}</div><p class="note">${ok?'Geprüft mit Alices öffentlichem Schlüssel. Niemand musste dafür ihren privaten Schlüssel kennen.':who==='mal'?'Mallory hat mit <b>seinem</b> privaten Schlüssel signiert. Die Knoten prüfen aber mit Alices öffentlichem Schlüssel – das passt nicht. Ohne Alices privaten Schlüssel kann niemand in ihrem Namen zahlen.':changed?'Der Inhalt wurde nach dem Signieren verändert. Der neue Hash passt nicht mehr zur Signatur – Manipulation erkannt. Wer den Betrag ändern will, bräuchte Alices privaten Schlüssel, um neu zu signieren.':''}</p>`;
+ if(ok&&!changed){$('#s5').classList.add('done');$('#s6').classList.remove('lock');$('#kblock').disabled=false}}
+$('#kver').addEventListener('click',()=>verify(sigA,'alice'));
+$('#kmal').addEventListener('click',async()=>{const sm=await SUB.sign({name:'ECDSA',hash:'SHA-256'},KM.privateKey,enc8.encode($('#txedit').value));verify(sm,'mal')});
+$('#korig').addEventListener('click',()=>{$('#txedit').value=txOrig;$('#vout').innerHTML=''});
+$('#kblock').addEventListener('click',()=>{conf++;$('#bconf').innerHTML=conf>=6?`<b class="okc">${conf} Bestätigungen (≈ ${conf*10} Minuten):</b> Die Zahlung gilt als endgültig. Bei einer Echtzeitüberweisung in Euro wäre das Geld nach höchstens 10 Sekunden da.`:`${conf} Bestätigung${conf>1?'en':''} (≈ ${conf*10} Minuten) – noch ${6-conf} bis zur üblichen Sicherheit.`;if(conf>=6){$('#s6').classList.add('done');$('#kblock').disabled=true}});
+/* Brute-Force */
+function brute(){const e=+$('#brate').value;$('#bratel').innerHTML='10<sup>'+e+'</sup> ('+({6:'eine Million',9:'eine Milliarde',12:'eine Billion',15:'eine Billiarde',18:'eine Trillion',21:'eine Trilliarde',24:'eine Quadrillion'}[e]||'')+')';
+ const lg=Math.log10(2**255)-e;const years=lg-Math.log10(31557600);const uni=years-Math.log10(1.38e10);
+ $('#bres').innerHTML=`etwa 10<sup>${Math.round(years)}</sup> Jahre`;$('#bcmp').innerHTML=`Das ist rund 10<sup>${Math.round(uni)}</sup>-mal so lang, wie das Universum alt ist (13,8 Mrd. Jahre). Zum Vergleich: Das gesamte Bitcoin-Netz schafft weniger als 10<sup>22</sup> Hash-Versuche pro Sekunde.`}
+$('#brate').addEventListener('input',brute);brute();
 /* ---------- Double Spending ---------- */
 let utxo={a1:300,a2:220},spent=new Set();
 function nodes(res,txt){$('#nodes').innerHTML=[1,2,3,4,5].map(i=>`<div class="node ${res==null?'':res[i-1]?'y':'n'}"><b>Knoten ${i}</b>${res==null?'wartet':res[i-1]?'✓ angenommen':'✗ abgelehnt'}</div>`).join('');if(txt!=null)$('#dsfb').innerHTML=txt}
