@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin und digitaler Euro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: neugierig, ehrlich, ohne Hype – Lernwerkstatt für 15–16-Jährige.
+   IDEA: zwei Kassenbücher nebeneinander – eine öffentliche Kette aus Blöcken (Bitcoin) und ein Konto der Zentralbank (digitaler Euro).
+   PICTURE: oben eine lebende Blockkette, deren Hashes echt berechnet werden; später Simulatoren für beide Geldformen.
+   COLOUR and TYPE: Euro-Blau #2438c4 und Brennorange #c2410c als Gegenspieler auf Papierweiß, Tinte #14181f; Archivo, IBM Plex Sans, Plex Mono für Hashes.
+   LAYOUT: Stationen untereinander, scrollbare Stationsleiste; jede Station beginnt mit ihrem Werkzeug. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#0d1020);--paper:light-dark(#fff,#171b2e);--ink:light-dark(#14181f,#e9ecf6);--mute:light-dark(#566170,#a3abc2);--line:light-dark(#d9dde8,#2c3350);--eu:light-dark(#2438c4,#8a98ff);--band:light-dark(#2438c4,#1a2470);--btc:light-dark(#c2410c,#ff9a5c);--ok:light-dark(#127a4a,#5fd39a);--bad:light-dark(#c0262e,#ff7378);--soft:light-dark(#eef0fb,#1f2540);--softb:light-dark(#fdf0e8,#3a2414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:20px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}.alt{background:var(--paper)}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 1.2em}.task{border-left:5px solid var(--eu);background:var(--soft);padding:10px 14px;border-radius:0 10px 10px 0;margin:0 0 16px;max-width:900px}
+.task b:first-child{font-family:Archivo}
+button,select,input,textarea{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--eu);background:var(--eu);color:#fff;font-weight:600;cursor:pointer}.btn.ghost{background:transparent;color:var(--eu)}.btn.o{border-color:var(--btc);background:var(--btc)}.btn.o.ghost{background:transparent;color:var(--btc)}.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--btc);outline-offset:2px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.note{font-size:14px;color:var(--mute)}.okc{color:var(--ok)}.badc{color:var(--bad)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fb{font-size:15px;border-left:4px solid var(--eu);padding:8px 12px;background:var(--soft);border-radius:0 8px 8px 0;margin-top:10px}.fb:empty{display:none}
+.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{background:var(--band);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,5.2vw,54px);color:#fff}.hero p{color:#dfe3ff;max-width:56ch;font-size:17px}.hero .meta{font-size:14px;color:#c3c9ff}
+.chainmini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;position:relative}
+.bk{background:#fff;color:#14181f;border-radius:10px;padding:10px;font-size:12px;box-shadow:0 14px 30px rgba(0,0,30,.35);position:relative}
+.bk b{font-family:Archivo;font-size:14px;display:block}.bk .h{font-family:"IBM Plex Mono",monospace;font-size:11px;word-break:break-all;color:#566170}
+.bk.bad{outline:3px solid #ff7378}.bk:not(:last-child)::after{content:"";position:absolute;right:-11px;top:50%;width:12px;height:4px;background:#ffd2b8}
+.coins{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap}.coin{flex:1 1 200px;border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25)}
+.coin b{font-family:Archivo;font-size:17px}.coin span{display:block;font-size:14px;color:#dfe3ff}
+nav.st{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav.st .scroll{display:flex;gap:6px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav.st a{flex:none;padding:10px 14px;border-radius:9px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;white-space:nowrap}nav.st a:hover,nav.st a.on{background:var(--soft);color:var(--eu)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.chainmini{grid-template-columns:repeat(2,minmax(0,1fr))}.bk:not(:last-child)::after{display:none}}
+</style>
+<header class="top band" id="start"><div class="wrap hero">
+ <div>
+  <p class="meta">Wirtschaft und Recht · Jahrgangsstufe 10 · Lernbereich 1</p>
+  <h1>Bitcoin oder digitaler Euro: Was ist digitales Geld wirklich?</h1>
+  <p>Beide gibt es nur als Daten – und doch funktionieren sie völlig verschieden. Hier probierst du aus, wie eine Blockchain fälschungssicher wird, warum der Bitcoin-Kurs schwankt und was der geplante digitale Euro anders macht. Am Ende bildest du dir dein eigenes Urteil.</p>
+  <div class="coins">
+   <div class="coin"><b style="color:#ffc29a">Bitcoin</b><span>privat, dezentral, ohne Zentralbank, Kurs schwankt</span></div>
+   <div class="coin"><b>Digitaler Euro</b><span>von der EZB geplant, 1 digitaler Euro = 1 Euro</span></div>
+  </div>
+  <p class="meta" style="margin-top:14px">Stand: 13.12.2026. Es werden keine Daten gespeichert oder gesendet. Keine Anlageempfehlung.</p>
+ </div>
+ <div><div class="chainmini" id="mini" aria-label="Vorschau der Blockchain aus Station 3"></div>
+  <p class="meta" style="margin-top:12px">Diese Kette ist echt berechnet (SHA-256). In Station 3 kannst du sie manipulieren – und siehst, was passiert.</p></div>
+</div></header>
+<nav class="st" aria-label="Stationen"><div class="scroll" id="navrow">
+ <a href="#kurs">1 Kurs-Achterbahn</a><a href="#geld">2 Was ist Geld?</a><a href="#blockchain">3 Blockchain</a><a href="#wallet">4 Bitcoin-Wallet</a><a href="#deuro">5 Digitaler Euro</a><a href="#vergleich">6 Vergleich</a><a href="#mythen">7 Mythen-Check</a><a href="#faelle">8 Fälle</a><a href="#urteil">9 Dein Urteil</a><a href="#quiz">10 Quiz</a>
+</div></nav>
+
+<style>
+.kurs{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.big{font-family:Archivo;font-size:clamp(34px,5vw,52px);line-height:1;color:var(--btc)}
+.pts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.pts button{min-height:40px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--ink);padding:4px 12px;cursor:pointer;font-size:14px}.pts button.on{border-color:var(--btc);color:var(--btc);font-weight:600;background:var(--softb)}
+@media(max-width:760px){.kurs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="kurs"><div class="wrap">
+ <h2>Station 1: Die Kurs-Achterbahn</h2>
+ <div class="task"><b>Aufgabe 1:</b> Stell dir vor, du hättest am 06.10.2025 – dem bisherigen Höchststand – für 100 € Bitcoin gekauft. Klicke dich durch die Zeitpunkte. Wie viel wären deine 100 € jeweils wert? Notiere den Wert am 05.12.2026 auf dem Arbeitsblatt.</div>
+ <div class="kurs">
+  <div class="card"><div class="fig" id="kfig"><svg id="ksvg" role="img" aria-label="Bitcoin-Kurs in Euro an fünf Stichtagen"></svg></div><p class="note">Kurse in Euro an einzelnen Stichtagen (Quellen: BTC-Echo, gold.de, cryptoticker.io). Zwischen den Punkten schwankte der Kurs zusätzlich – die Linie verbindet nur die Messpunkte.</p></div>
+  <div class="card"><div class="note">Deine 100 € vom 06.10.2025 sind am</div><div id="kdate" style="font-weight:600;font-size:18px">…</div><div class="big" id="kval">100,00 €</div><div class="note" id="kchg"></div>
+   <div class="pts" id="kpts"></div>
+   <div class="fb">Zum Vergleich: 100 € in einem digitalen Euro wären an jedem Tag genau 100 € wert. Der Wert eines Bitcoin entsteht nur aus Angebot und Nachfrage – niemand garantiert ihn.</div></div>
+ </div>
+</div></section>
+
+<style>
+.gf{width:100%;border-collapse:collapse;background:var(--paper)}.gf th,.gf td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.gf select{min-height:44px;width:100%;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:4px 8px}
+.gf select.r{border:2px solid var(--ok)}.gf select.w{border:2px solid var(--bad)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td,.stack th{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before,.stack th::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute)}}
+</style>
+<section class="band alt" id="geld"><div class="wrap">
+ <h2>Station 2: Was macht Geld eigentlich zu Geld?</h2>
+ <p class="lead">Geld hat drei Aufgaben: <b>Tauschmittel</b> (man kann damit bezahlen, fast jeder nimmt es an), <b>Wertaufbewahrungsmittel</b> (man kann es sparen, ohne dass der Wert schnell verloren geht) und <b>Recheneinheit</b> (Preise werden darin angegeben und lassen sich vergleichen).</p>
+ <div class="task"><b>Aufgabe 2:</b> Beurteile für jede Geldform, wie gut sie die drei Geldfunktionen heute erfüllt. Klicke dann auf „Prüfen“.</div>
+ <div class="scroll"><table class="gf stack" id="gftab"><thead><tr><th>Geldform</th><th>Tauschmittel</th><th>Wertaufbewahrung</th><th>Recheneinheit</th></tr></thead><tbody></tbody></table></div>
+ <div class="row" style="margin-top:12px"><button class="btn" id="gfcheck">Prüfen</button></div>
+ <div class="fb" id="gffb"></div>
+</div></section>
+
+<style>
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.blk{border:2px solid var(--ok);border-radius:12px;padding:12px;background:var(--paper);display:flex;flex-direction:column;gap:6px}
+.blk.bad{border-color:var(--bad);background:light-dark(#fff3f3,#2d1518)}
+.blk h3{font-size:17px;margin:0;display:flex;justify-content:space-between}.blk label{font-size:12px;color:var(--mute)}
+.blk textarea{width:100%;min-height:92px;border-radius:8px;border:1px solid var(--line);padding:6px 8px;background:var(--bg);color:var(--ink);font-size:14px;resize:vertical}
+.hv{font-family:"IBM Plex Mono",monospace;font-size:12px;word-break:break-all;background:var(--bg);border-radius:6px;padding:4px 6px}
+.hv b{color:var(--ok)}.blk.bad .hv.own b{color:var(--bad)}
+.st8{font-weight:600;font-size:14px}
+@media(max-width:1000px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.chain{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="blockchain"><div class="wrap">
+ <h2>Station 3: Die Blockchain – ein Kassenbuch, das niemand heimlich ändern kann</h2>
+ <p class="lead">Bei Bitcoin gibt es keine Bank, die ein Konto führt. Stattdessen speichern tausende Computer weltweit dieselbe Liste aller Überweisungen. Die Liste besteht aus <b>Blöcken</b>. Jeder Block bekommt einen digitalen Fingerabdruck, den <b>Hash</b>. Ändert man auch nur ein Zeichen, entsteht ein völlig anderer Hash. Jeder Block enthält zudem den Hash seines Vorgängers – so entsteht eine <b>Kette</b>.</p>
+ <div class="task"><b>Aufgabe 3a:</b> Ändere in Block 2 den Betrag „Mia → Ben 0,5 BTC“ in „5 BTC“. Beobachte, was mit Block 2, 3 und 4 passiert, und erkläre es.<br><b>Aufgabe 3b:</b> Repariere Block 2 mit „Minen“. Wie viele Versuche brauchte dein Computer? Warum ist die Kette trotzdem noch nicht wieder in Ordnung?</div>
+ <div class="chain" id="chain"></div>
+ <div class="row" style="margin-top:12px"><button class="btn ghost" id="chreset">Kette zurücksetzen</button><span class="note">Regel in dieser Demo: Ein Block ist gültig, wenn sein Hash mit „000“ beginnt und er den richtigen Vorgänger-Hash enthält.</span></div>
+ <div class="fb" id="chfb">So schützt sich Bitcoin: Wer betrügen will, müsste den geänderten Block und alle folgenden Blöcke neu „minen“ – schneller als alle anderen Computer des Netzes zusammen. Das <b>Mining</b> (Proof of Work) ist absichtlich mühsam: Computer probieren so lange Zahlen (Nonce) aus, bis der Hash passt. Wer zuerst einen gültigen Block findet, bekommt neue Bitcoin als Belohnung. Etwa alle 10 Minuten entsteht ein neuer Block. Der Preis: Das Netz verbraucht nach einer Schätzung der Uni Cambridge (2025) rund 138 TWh Strom im Jahr – etwa 0,5 % des weltweiten Stromverbrauchs.</div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.wl{border-radius:14px;padding:16px;background:var(--softb);border:1px solid var(--line)}
+.addr{font-family:"IBM Plex Mono",monospace;font-size:13px;word-break:break-all;background:var(--paper);padding:6px 8px;border-radius:8px}
+.wl input,#wto,#wamt{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--line);padding:6px 10px;background:var(--paper);color:var(--ink);font-family:"IBM Plex Mono",monospace;font-size:14px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.nodes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.node{border:2px solid var(--line);border-radius:12px;padding:8px;font-size:13px;text-align:center;background:var(--paper)}.node b{display:block;font-family:Archivo;font-size:14px}.node.y{border-color:var(--ok)}.node.n{border-color:var(--bad)}
+@media(max-width:600px){.nodes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+<section class="band alt" id="wallet"><div class="wrap">
+ <h2>Station 4: Die Bitcoin-Wallet – du bist deine eigene Bank</h2>
+ <p class="lead">Eine Wallet („Geldbörse“) speichert keine Münzen, sondern deinen <b>privaten Schlüssel</b>. Wer ihn kennt, kann über die Bitcoin verfügen. Deine <b>Adresse</b> darfst du weitergeben – wie eine IBAN. Name und Adresse stehen nirgends zusammen, aber jede Zahlung ist öffentlich in der Blockchain sichtbar: Bitcoin ist <b>pseudonym</b>, nicht anonym.</p>
+ <div class="task"><b>Aufgabe 4a/b:</b> Bezahle Ben 0,0005 BTC für ein gebrauchtes Spiel. Probiere auch aus, was bei einer vertippten Adresse und bei einem verlorenen Schlüssel passiert. Notiere zwei Risiken, die es beim Girokonto so nicht gibt.</div>
+ <div class="two">
+  <div class="wl"><h3>Deine Wallet</h3>
+   <div class="note">Guthaben</div><div class="big" style="font-size:36px" id="wbal">0,00200 BTC</div><div class="note" id="weur"></div>
+   <div class="note" style="margin-top:8px">Deine Adresse</div><div class="addr">bc1q-schule-7f3a9d2e41c8b05</div>
+   <div class="note" style="margin-top:8px">Privater Schlüssel (geheim!)</div><div class="addr" id="wkey">•••••••••••••••• <button class="btn o ghost" id="wshow" style="min-height:32px;padding:2px 10px;font-size:13px">zeigen</button></div>
+  </div>
+  <div class="card"><h3>Zahlung senden</h3>
+   <label class="note">Empfängeradresse (Ben: <span class="mono">bc1q-ben-91c2e7a05d44f</span>)</label><input id="wto" value="bc1q-ben-91c2e7a05d44f">
+   <label class="note" style="display:block;margin-top:8px">Betrag in BTC</label><input id="wamt" value="0,0005" inputmode="decimal">
+   <div class="row" style="margin-top:10px"><button class="btn o" id="wsend">Senden</button><button class="btn o ghost" id="wtypo">Adresse vertippen</button><button class="btn o ghost" id="wlose">Handy verloren</button><button class="btn ghost" id="wreset">Neu starten</button></div>
+   <div class="fb" id="wfb"></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Wer prüft eigentlich? Der Double-Spending-Test</h3>
+  <p class="note">Ohne Bank muss das Netz selbst verhindern, dass jemand dasselbe Geld zweimal ausgibt („Double Spending“). Jeder Prüf-Computer (Knoten) testet jede neue Zahlung: <b>1</b> Passt die digitale Signatur zum Absender? <b>2</b> Hat der Absender genug eingegangene Beträge? <b>3</b> Wurden diese Eingänge noch nicht ausgegeben? Rechne in Satoshi: 1 Bitcoin = 100 Millionen Satoshi.</p>
+  <div class="task" style="margin-top:8px"><b>Aufgabe 4c:</b> Alice hat zwei unverbrauchte Eingänge (300 und 220 Satoshi). Probiere alle drei Zahlungen aus. Welche Prüfung schlägt jeweils fehl?</div>
+  <div class="row"><button class="btn o ghost" data-ds="ok">Alice zahlt Bob 220 Satoshi</button><button class="btn o ghost" data-ds="double">Alice zahlt dieselben Satoshi nochmal an Carol</button><button class="btn o ghost" data-ds="fake">Mallory fälscht eine Zahlung von Alice</button><button class="btn ghost" data-ds="reset">Neu starten</button></div>
+  <div class="nodes" id="nodes"></div>
+  <div class="fb" id="dsfb"></div>
+ </div>
+</div></section>
+
+<style>
+.de{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.acc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.acc .card{padding:14px}.acc .v{font-family:Archivo;font-size:30px}
+.meter{height:14px;border-radius:7px;background:var(--soft);overflow:hidden;margin-top:6px}.meter b{display:block;height:100%;background:var(--eu);transition:width .5s}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.flow span{background:var(--soft);padding:8px 12px;border-radius:9px;font-weight:600;font-size:14px}.flow i{font-style:normal;color:var(--mute)}
+.acts{display:flex;flex-direction:column;gap:8px}.acts button{text-align:left}
+.who{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}.who td,.who th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+@media(max-width:820px){.de{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="deuro"><div class="wrap">
+ <h2>Station 5: Der digitale Euro – Bargeld in digital?</h2>
+ <p class="lead">Der digitale Euro wäre Geld der Europäischen Zentralbank (EZB) – wie Bargeld, nur digital. Er ist <b>keine Kryptowährung</b>: Ein digitaler Euro ist immer genau einen Euro wert. Am 10.12.2026 haben sich EU-Parlament und Mitgliedstaaten auf die Regeln geeinigt; sie müssen noch formell beschlossen werden. Die EZB plant Tests ab 2027 und könnte ihn frühestens 2029 ausgeben.</p>
+ <div class="flow"><span>EZB gibt aus</span><i>→</i><span>Banken &amp; Zahlungsdienstleister verteilen</span><i>→</i><span>deine Wallet (App oder Karte)</span><i>↔</i><span>dein Girokonto</span></div>
+ <div class="task"><b>Aufgabe 5:</b> Spiele die Aktionen rechts durch. Beobachte das Haltelimit und die Spalte „Wer sieht die Zahlung?“. Erkläre auf dem Arbeitsblatt, warum es ein Haltelimit geben soll.</div>
+ <div class="de">
+  <div>
+   <div class="acc"><div class="card"><div class="note">Wallet: digitaler Euro</div><div class="v" id="dw">0,00 €</div><div class="meter"><b id="dm" style="width:0"></b></div><div class="note" id="dl">Haltelimit (Beispiel): 3.000 €</div></div>
+    <div class="card"><div class="note">Girokonto (Bank)</div><div class="v" id="dg">4.200,00 €</div><div class="note">Buchgeld deiner Bank</div></div></div>
+   <table class="who"><thead><tr><th>Zahlung</th><th>Wer sieht sie?</th></tr></thead><tbody id="dwho"><tr><td colspan="2" class="note">Noch keine Zahlung.</td></tr></tbody></table>
+   <p class="note">Das Haltelimit von 3.000 € ist ein Beispielwert aus Berechnungen der EZB. Die tatsächliche Grenze legt die EZB später fest.</p>
+  </div>
+  <div class="card"><h3>Aktionen</h3><div class="acts">
+   <button class="btn ghost" data-a="laden">1 · 500 € vom Girokonto in die Wallet laden (mehrmals klicken!)</button>
+   <button class="btn ghost" data-a="online">2 · Online-Shop: Hoodie für 39,90 € bezahlen</button>
+   <button class="btn ghost" data-a="offline">3 · Offline: 10 € Handy an Handy an eine Freundin</button>
+   <button class="btn ghost" data-a="mini">4 · Bäckerei: 3,20 € (Kleinbetrag)</button>
+   <button class="btn ghost" data-a="oma">5 · Oma schickt 400 € Weihnachtsgeld</button>
+   <button class="btn ghost" data-a="pleite">6 · Gedankenexperiment: Deine Bank geht pleite</button>
+   <button class="btn ghost" id="dreset">Neu starten</button>
+  </div><div class="fb" id="dfb"></div></div>
+ </div>
+</div></section>
+
+<style>
+.sortq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.cardq{font-size:18px;font-weight:600;min-height:90px;display:grid;place-items:center;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:16px;background:var(--paper)}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bins button{min-height:56px;border-radius:12px;border:2px solid;font-weight:700;cursor:pointer;background:var(--paper);font-size:15px}
+.b1{border-color:var(--btc)!important;color:var(--btc)}.b2{border-color:var(--eu)!important;color:var(--eu)}.b3{border-color:var(--mute)!important;color:var(--ink)}
+.sorted{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.sorted div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px;min-height:120px}.sorted ul{margin:4px 0;padding-left:1.1em}
+@media(max-width:760px){.sortq{grid-template-columns:minmax(0,1fr)}.sorted{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt" id="vergleich"><div class="wrap">
+ <h2>Station 6: Bitcoin, digitaler Euro – oder beide?</h2>
+ <div class="task"><b>Aufgabe 6:</b> Ordne jede Aussage zu. Bei einem Fehler bekommst du eine Erklärung. Übertrage danach die Vergleichstabelle auf das Arbeitsblatt.</div>
+ <div class="sortq">
+  <div><div class="note" id="sqn"></div><div class="cardq" id="sqc"></div>
+   <div class="bins" style="margin-top:10px"><button class="b1" data-b="btc">Bitcoin</button><button class="b2" data-b="de">Digitaler Euro</button><button class="b3" data-b="both">beide</button></div>
+   <div class="fb" id="sqfb"></div></div>
+  <div class="sorted"><div><b style="color:var(--btc)">Bitcoin</b><ul id="lbtc"></ul></div><div><b style="color:var(--eu)">Digitaler Euro</b><ul id="lde"></ul></div><div><b>beide</b><ul id="lboth"></ul></div></div>
+ </div>
+</div></section>
+
+<style>
+.myth{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.myth .card{display:flex;flex-direction:column;gap:10px}.myth p{margin:0;font-weight:600}
+</style>
+<section class="band" id="mythen"><div class="wrap">
+ <h2>Station 7: Mythen-Check</h2>
+ <div class="task"><b>Aufgabe 7:</b> Stimmt das – oder ist es ein Mythos? Entscheide und lies die Begründung. Korrigiere auf dem Arbeitsblatt zwei Mythen mit eigenen Worten.</div>
+ <div class="myth" id="myth"></div>
+</div></section>
+
+<style>
+.fall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.fall .opt{display:block;width:100%;text-align:left;min-height:44px;margin:6px 0;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.fall .opt.r{border-color:var(--ok);background:light-dark(#e6f6ee,#123526)}.fall .opt.w{border-color:var(--bad);background:light-dark(#fdeaea,#3a1619)}
+</style>
+<section class="band alt" id="faelle"><div class="wrap">
+ <h2>Station 8: Was würdest du tun?</h2>
+ <div class="task"><b>Aufgabe 8:</b> Löse die vier Fälle. Wähle die beste Antwort – die Rückmeldung erklärt, warum.</div>
+ <div class="fall" id="fall"></div>
+</div></section>
+
+<style>
+.arg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pool button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 12px;cursor:pointer;text-align:left;font-size:15px}
+.pool button.sel{border-color:var(--eu);background:var(--soft)}
+.col{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:140px}.col ul{margin:6px 0;padding-left:1.1em}.col li{cursor:pointer}
+textarea.u{width:100%;min-height:150px;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--paper);color:var(--ink)}
+@media(max-width:760px){.arg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="urteil"><div class="wrap">
+ <h2>Station 9: Dein Urteil – brauchen wir den digitalen Euro?</h2>
+ <div class="task"><b>Aufgabe 9:</b> Wähle ein Argument und lege es auf die Pro- oder Contra-Seite. Schreibe danach dein begründetes Urteil (mindestens je ein Pro- und Contra-Argument, dann deine Gewichtung). Mit „Kopieren“ kannst du den Text z. B. in Teams einfügen.</div>
+ <div class="pool" id="pool"></div>
+ <div class="row"><button class="btn" id="topro">→ Pro</button><button class="btn ghost" id="tocon">→ Contra</button><span class="note">Antippen eines Arguments in den Spalten legt es zurück.</span></div>
+ <div class="arg" style="margin-top:12px"><div class="col"><b class="okc">Pro digitaler Euro</b><ul id="lpro"></ul></div><div class="col"><b class="badc">Contra digitaler Euro</b><ul id="lcon"></ul></div></div>
+ <div style="margin-top:14px"><label for="utext"><b>Mein Urteil</b></label>
+  <textarea class="u" id="utext" placeholder="Für den digitalen Euro spricht vor allem …, weil … Dagegen spricht …, denn … Ich halte … für wichtiger, weil …"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn ghost" id="ucopy">Kopieren</button><span class="note" id="ucnote" aria-live="polite"></span></div></div>
+</div></section>
+
+<style>
+.qz{max-width:760px}.qz .q{font-weight:600;font-size:18px;margin:6px 0 10px}
+.qz .a{display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.qz .a.r{border-color:var(--ok);background:light-dark(#e6f6ee,#123526)}.qz .a.w{border-color:var(--bad);background:light-dark(#fdeaea,#3a1619)}
+.prog{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-bottom:12px}.prog b{display:block;height:100%;background:var(--eu)}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute)}
+</style>
+<section class="band alt" id="quiz"><div class="wrap"><h2>Station 10: Abschluss-Quiz</h2><div class="card qz" id="qz"></div></div></section>
+<footer><div class="wrap">Quellen (abgerufen 13.12.2026): Europäisches Parlament, Legislative Train „Digital euro“; Brussels Times zur Einigung vom 10.12.2026; netzpolitik.org (Juni 2026); Bloomberg/BNN (23.06.2026) zur EZB-Simulation mit 3.000 € Haltelimit; Cambridge Judge Business School (28.04.2025) zum Stromverbrauch; Dennis Schulmeister-Zimolong: „Wie funktioniert eigentlich Bitcoin?“ (DHBW, CC BY-SA 4.0) als Grundlage des Double-Spending-Tests; Bitcoin-Kurse: BTC-Echo (Allzeithoch 06.10.2025; 28.07.2026), gold.de (17.08.2026), cryptoticker.io (05.12. und 10.12.2026); onvista (Anzahl Bitcoin im Umlauf). Die Blockchain in Station 3 ist ein vereinfachtes Modell. Keine Anlageberatung.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+/* ---------- SHA-256 (synchron) ---------- */
+const sha256=(()=>{const K=[],H0=[];const isC={};let n=0;const M=2**32;
+ for(let c=2;n<64;c++){if(!isC[c]){for(let i=0;i<313;i+=c)isC[i]=c;if(n<8)H0[n]=(Math.pow(c,.5)*M)|0;K[n++]=(Math.pow(c,1/3)*M)|0}}
+ const enc=new TextEncoder();const r=(x,k)=>(x>>>k)|(x<<(32-k));
+ return str=>{const b=enc.encode(str);const l=b.length;const tl=((l+9+63)>>6)<<6;const m=new Uint8Array(tl);m.set(b);m[l]=0x80;const bits=l*8;const dv=new DataView(m.buffer);dv.setUint32(tl-4,bits>>>0);dv.setUint32(tl-8,Math.floor(bits/M));
+  const h=H0.slice();const w=new Array(64);
+  for(let o=0;o<tl;o+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4)|0;
+   for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];w[i]=(w[i-16]+(r(a,7)^r(a,18)^(a>>>3))+w[i-7]+(r(c,17)^r(c,19)^(c>>>10)))|0}
+   let[A,B,C,D,E,F,G,HH]=h;
+   for(let i=0;i<64;i++){const t1=(HH+(r(E,6)^r(E,11)^r(E,25))+((E&F)^(~E&G))+K[i]+w[i])|0;const t2=((r(A,2)^r(A,13)^r(A,22))+((A&B)^(A&C)^(B&C)))|0;HH=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0}
+   h[0]=(h[0]+A)|0;h[1]=(h[1]+B)|0;h[2]=(h[2]+C)|0;h[3]=(h[3]+D)|0;h[4]=(h[4]+E)|0;h[5]=(h[5]+F)|0;h[6]=(h[6]+G)|0;h[7]=(h[7]+HH)|0}
+  return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}})();
+/* ---------- Station 1: Kurs ---------- */
+const KP=[{d:'06.10.2025',l:'Okt 25',v:110646.55,t:'Allzeithoch'},{d:'28.07.2026',l:'Jul 26',v:55684.84,t:''},{d:'17.08.2026',l:'Aug 26',v:55273,t:''},{d:'05.12.2026',l:'5. Dez 26',v:41390.96,t:'Jahrestief'},{d:'10.12.2026',l:'10. Dez 26',v:44751,t:''}];
+let kSel=0;const ksvg=$('#ksvg');
+function kdraw(){const W=ksvg.clientWidth,H=ksvg.clientHeight;if(!W)return;const pl=W<520?44:64,pr=20,pt=24,pb=40;const mx=120000;
+ const X=i=>pl+i*(W-pl-pr)/(KP.length-1),Y=v=>pt+(1-v/mx)*(H-pt-pb);let s='';
+ for(const g of [0,40000,80000,120000]){s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(g)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${W<520?g/1000+'k':g.toLocaleString('de-DE')+' €'}</text>`}
+ s+=`<polyline fill="none" stroke="var(--btc)" stroke-width="3" points="${KP.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}"/>`;
+ KP.forEach((p,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(p.v)}" r="${i===kSel?8:5}" fill="${i===kSel?'var(--btc)':'var(--paper)'}" stroke="var(--btc)" stroke-width="2.5"/><text x="${X(i)}" y="${H-14}" text-anchor="${i===0?'start':i===KP.length-1?'end':'middle'}" font-size="12" fill="var(--mute)">${p.l}</text>`});
+ ksvg.innerHTML=s}
+const kro=new ResizeObserver(kdraw);kro.observe($('#kfig'));
+function kset(i){kSel=i;const p=KP[i];const v=100*p.v/KP[0].v;$('#kdate').textContent=p.d+(p.t?' ('+p.t+')':'');$('#kval').textContent=eur(v);$('#kchg').textContent=i?`Veränderung: ${(v-100).toLocaleString('de-DE',{maximumFractionDigits:1})} % · 1 Bitcoin = ${eur(p.v)}`:`1 Bitcoin = ${eur(p.v)}`;
+ $('#kpts').innerHTML=KP.map((q,j)=>`<button class="${j===i?'on':''}" data-k="${j}">${q.d}</button>`).join('');kdraw()}
+$('#kpts').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)kset(+b.dataset.k)});kset(0);
+/* ---------- Station 2: Geldfunktionen ---------- */
+const GF=[{n:'Bargeld',k:[['ja'],['ja','teils'],['ja']],w:'Bargeld erfüllt alle drei Funktionen. Bei Wertaufbewahrung ist „teilweise“ auch vertretbar: Inflation lässt den Wert langsam sinken.'},
+ {n:'Buchgeld (Girokonto)',k:[['ja'],['ja','teils'],['ja']],w:'Buchgeld funktioniert wie Bargeld – nur als Guthaben bei der Bank (bis 100.000 € durch die Einlagensicherung geschützt).'},
+ {n:'Bitcoin',k:[['kaum','teils'],['kaum','teils'],['kaum']],w:'Bitcoin wird im Alltag kaum angenommen, der Kurs schwankt extrem (−60 % vom Hoch bis Dezember 2026), und fast keine Preise werden in Bitcoin angegeben. Viele sehen ihn deshalb eher als Spekulationsobjekt.'},
+ {n:'Digitaler Euro (geplant)',k:[['ja'],['ja','teils'],['ja']],w:'Als Euro der Zentralbank hätte er denselben Wert wie Bargeld. Wegen des Haltelimits taugt er aber nur begrenzt zum Sparen – „teilweise“ ist hier gut begründbar.'}];
+const opt=['–','ja','teils','kaum'],lab={'–':'bitte wählen','ja':'erfüllt','teils':'teilweise','kaum':'kaum'};
+$('#gftab tbody').innerHTML=GF.map((g,i)=>`<tr><th>${g.n}</th>${[0,1,2].map(j=>`<td data-l="${['Tauschmittel','Wertaufbewahrung','Recheneinheit'][j]}"><select id="gf${i}${j}" aria-label="${g.n} ${j}">${opt.map(o=>`<option value="${o}">${lab[o]}</option>`).join('')}</select></td>`).join('')}</tr>`).join('');
+$('#gfcheck').addEventListener('click',()=>{let ok=0,tot=0,msg=[];GF.forEach((g,i)=>{let rowok=true;[0,1,2].forEach(j=>{const s=$('#gf'+i+j);tot++;const r=g.k[j].includes(s.value);s.classList.toggle('r',r);s.classList.toggle('w',!r);if(r)ok++;else rowok=false});if(!rowok)msg.push(`<b>${g.n}:</b> ${g.w}`)});
+ $('#gffb').innerHTML=`<b>${ok} von ${tot}</b> Einschätzungen passen.`+(msg.length?'<br>'+msg.join('<br>'):' Stark! Merke: Ob etwas „Geld“ ist, hängt davon ab, ob es die drei Funktionen erfüllt – nicht davon, ob es digital ist.')});
+/* ---------- Station 3: Blockchain ---------- */
+const DIFF='000';
+const START=[{d:'Neue Bitcoin für Miner A: 3,125 BTC'},{d:'Mia → Ben 0,5 BTC\nBen → Ali 0,2 BTC'},{d:'Ali → Lena 0,1 BTC\nMia → Tom 0,05 BTC'},{d:'Tom → Mia 0,01 BTC'}];
+let B=[];
+const bhash=(b,i,prev)=>sha256(`${i+1}|${prev}|${b.d}|${b.n}`);
+function mine(i,prev){let n=0,h;do{h=sha256(`${i+1}|${prev}|${B[i].d}|${n}`);n++}while(!h.startsWith(DIFF));B[i].n=n-1;return n}
+function resetChain(){B=START.map(x=>({d:x.d,n:0}));let prev='0'.repeat(64);B.forEach((b,i)=>{mine(i,prev);b.prev=prev;prev=bhash(b,i,prev)});}
+function calc(){let prevReal='0'.repeat(64),broken=false;return B.map((b,i)=>{const h=bhash(b,i,b.prev);const linkOk=b.prev===prevReal;const ok=!broken&&h.startsWith(DIFF)&&linkOk;if(!ok)broken=true;prevReal=h;return{h,ok,linkOk}})}
+function drawChain(focus){const C=calc();$('#chain').innerHTML=B.map((b,i)=>`<div class="blk${C[i].ok?'':' bad'}"><h3>Block ${i+1}<span class="st8 ${C[i].ok?'okc':'badc'}">${C[i].ok?'gültig':'ungültig'}</span></h3>
+ <label for="bd${i}">Transaktionen</label><textarea id="bd${i}" data-i="${i}">${esc(b.d)}</textarea>
+ <label>Vorgänger-Hash ${C[i].linkOk?(C[i].ok||C[i].h.startsWith(DIFF)?'':''):'<b class="badc">(passt nicht mehr!)</b>'}${!C[i].ok&&C[i].linkOk&&C[i].h.startsWith(DIFF)?' <b class="badc">(Kette davor unterbrochen)</b>':''}</label><div class="hv">${b.prev.slice(0,24)}…</div>
+ <label>Nonce (ausprobierte Zahl)</label><div class="hv">${b.n}</div>
+ <label>Hash dieses Blocks</label><div class="hv own"><b>${C[i].h.slice(0,3)}</b>${C[i].h.slice(3,24)}…</div>
+ <button class="btn o ghost" data-mine="${i}">Minen</button></div>`).join('');
+ drawMini(C);if(focus!=null){const t=$('#bd'+focus.i);t.focus();t.setSelectionRange(focus.p,focus.p)}}
+function drawMini(C){$('#mini').innerHTML=B.map((b,i)=>`<div class="bk${C[i].ok?'':' bad'}"><b>Block ${i+1}</b>${esc(b.d.split('\n')[0])}<div class="h">${C[i].h.slice(0,16)}…</div></div>`).join('')}
+$('#chain').addEventListener('input',e=>{const i=e.target.dataset.i;if(i===undefined)return;B[i].d=e.target.value;drawChain({i,p:e.target.selectionStart})});
+$('#chain').addEventListener('click',e=>{const m=e.target.dataset.mine;if(m===undefined)return;const i=+m;B[i].prev=i?bhash(B[i-1],i-1,B[i-1].prev):'0'.repeat(64);const t0=performance.now();const tries=mine(i,B[i].prev);const ms=Math.round(performance.now()-t0);drawChain();
+ const C=calc();const rest=C.filter(c=>!c.ok).length;$('#chfb').innerHTML=`<b>Block ${i+1} neu gemint:</b> ${tries.toLocaleString('de-DE')} Versuche in ${ms} ms, bis der Hash mit „000“ begann. ${rest?`Aber ${rest} Block/Blöcke sind noch ungültig: Der gespeicherte Vorgänger-Hash passt nicht mehr. Ein Betrüger müsste <b>alle</b> folgenden Blöcke neu minen – und im echten Netz schneller sein als alle ehrlichen Miner zusammen. Echte Bitcoin-Blöcke verlangen viel mehr Nullen am Anfang; dafür rechnen weltweit riesige Rechenzentren.`:'Jetzt ist deine Kette wieder gültig. Im echten Netz hätten aber alle anderen Computer die ursprüngliche Kette – sie wächst weiter, während du rechnest. Deine Fälschung würde abgelehnt, solange du nicht mehr als die Hälfte der gesamten Rechenleistung besitzt.'}`});
+$('#chreset').addEventListener('click',()=>{resetChain();drawChain();$('#chfb').innerHTML='Kette zurückgesetzt. Ändere einen Betrag in Block 2 und beobachte die Farben.'});
+resetChain();drawChain();
+/* ---------- Station 4: Wallet ---------- */
+const P_NOW=44751;let wb=0.002,lost=false;
+function wdraw(){$('#wbal').textContent=wb.toLocaleString('de-DE',{minimumFractionDigits:5,maximumFractionDigits:5})+' BTC';$('#weur').textContent=`≈ ${eur(wb*P_NOW)} (Kurs vom 10.12.2026: ${eur(P_NOW)} je BTC)`}
+$('#wshow').addEventListener('click',()=>{$('#wkey').innerHTML='<span>L4x9-ROT-KATZE-77-SONNE-…</span>';$('#wfb').innerHTML='Wer diesen Schlüssel sieht (Screenshot, Foto, Phishing-Seite), kann dein ganzes Guthaben wegschicken. <b>Niemals</b> weitergeben – auch nicht an einen angeblichen „Support“!'});
+$('#wsend').addEventListener('click',()=>{if(lost){$('#wfb').innerHTML='<b class="badc">Ohne privaten Schlüssel kannst du nichts senden.</b> Es gibt keine Bank, die dir ein neues Passwort schickt.';return}
+ const to=$('#wto').value.trim(),a=parseFloat($('#wamt').value.replace(',','.'));if(!(a>0)){$('#wfb').textContent='Bitte einen Betrag eingeben.';return}if(a>wb){$('#wfb').textContent='Nicht genug Guthaben.';return}
+ const fee=0.00002;wb=Math.max(0,wb-a-fee);wdraw();
+ if(to==='bc1q-ben-91c2e7a05d44f')$('#wfb').innerHTML=`<b class="okc">Gesendet.</b> ${String(a).replace('.',',')} BTC (≈ ${eur(a*P_NOW)}) + Netzwerkgebühr ${String(fee).replace('.',',')} BTC. Die Zahlung steht jetzt mit deiner und Bens Adresse öffentlich in der Blockchain – für immer. Bestätigt ist sie, sobald sie in einem Block landet (etwa 10 Minuten).`;
+ else $('#wfb').innerHTML=`<b class="badc">Gesendet – aber an „${esc(to)}“!</b> Gibt es diese Adresse, ist das Geld beim Fremden. Niemand kann die Zahlung zurückholen: keine Bank, keine Rückbuchung, keine Empfängerüberprüfung wie beim Euro.`});
+$('#wtypo').addEventListener('click',()=>{$('#wto').value='bc1q-ben-91c2e7a05d4f4';$('#wfb').innerHTML='Adresse geändert (zwei Zeichen vertauscht). Klicke jetzt auf „Senden“ und lies die Rückmeldung. Tipp: Adressen immer kopieren und Anfang und Ende vergleichen.'});
+$('#wlose').addEventListener('click',()=>{lost=true;$('#wkey').innerHTML='<span class="badc">verloren – kein Backup</span>';$('#wfb').innerHTML=`<b class="badc">Handy weg, kein Backup der Wiederherstellungswörter:</b> Deine ${wb.toLocaleString('de-DE',{maximumFractionDigits:5})} BTC liegen weiter in der Blockchain, aber niemand kann sie je wieder bewegen. Bei einem Girokonto würde die Bank dir einfach neue Zugangsdaten geben.`});
+$('#wreset').addEventListener('click',()=>{wb=0.002;lost=false;$('#wto').value='bc1q-ben-91c2e7a05d44f';$('#wamt').value='0,0005';$('#wkey').innerHTML='•••••••••••••••• <button class="btn o ghost" id="wshow2" style="min-height:32px;padding:2px 10px;font-size:13px">zeigen</button>';$('#wshow2').onclick=()=>$('#wshow').click();$('#wfb').textContent='';wdraw()});
+wdraw();
+/* ---------- Double Spending ---------- */
+let utxo={a1:300,a2:220},spent=new Set();
+function nodes(res,txt){$('#nodes').innerHTML=[1,2,3,4,5].map(i=>`<div class="node ${res==null?'':res[i-1]?'y':'n'}"><b>Knoten ${i}</b>${res==null?'wartet':res[i-1]?'✓ angenommen':'✗ abgelehnt'}</div>`).join('');if(txt!=null)$('#dsfb').innerHTML=txt}
+$$('[data-ds]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.ds;
+ if(a==='reset'){utxo={a1:300,a2:220};spent=new Set();nodes(null,'');return}
+ if(a==='ok'){if(spent.has('a2')){nodes([0,0,0,0,0],'<b class="badc">Abgelehnt:</b> Den Eingang über 220 Satoshi hat Alice schon ausgegeben (Prüfung 3).');return}spent.add('a2');nodes([1,1,1,1,1],'<b class="okc">Alle Knoten nehmen an:</b> Signatur passt (1), 220 Satoshi sind gedeckt (2), der Eingang war noch unverbraucht (3). Die Zahlung kommt in den nächsten Block. Der Eingang über 220 Satoshi ist jetzt „verbraucht“.')}
+ if(a==='double'){if(!spent.has('a2')){$('#dsfb').innerHTML='Lass Alice zuerst an Bob zahlen.';return}nodes([0,0,0,0,0],'<b class="badc">Alle Knoten lehnen ab – Double Spending!</b> Signatur (1) und Betrag (2) wären in Ordnung, aber der Eingang über 220 Satoshi wurde schon an Bob ausgegeben (Prüfung 3). Weil jeder Knoten die ganze Blockchain kennt, fällt das sofort auf. Bei Euro-Zahlungen übernimmt diese Kontrolle die Bank.')}
+ if(a==='fake'){nodes([0,0,0,0,0],'<b class="badc">Abgelehnt:</b> Mallory kennt Alices privaten Schlüssel nicht. Seine Signatur passt nicht zu Alices öffentlichem Schlüssel (Prüfung 1). Darum gilt: Wer den privaten Schlüssel hat, hat das Geld – wer ihn verliert oder verrät, verliert es.')}
+}));nodes(null);
+/* ---------- Station 5: digitaler Euro ---------- */
+const LIM=3000;let dw=0,dg=4200,who=[];
+function ddraw(){$('#dw').textContent=eur(dw);$('#dg').textContent=eur(dg);$('#dm').style.width=Math.min(100,dw/LIM*100)+'%';
+ $('#dwho').innerHTML=who.length?who.slice(-5).map(w=>`<tr><td>${w[0]}</td><td>${w[1]}</td></tr>`).join(''):'<tr><td colspan="2" class="note">Noch keine Zahlung.</td></tr>'}
+function inWallet(x,src){const room=LIM-dw;if(x<=room){dw+=x;return 0}dw=LIM;const over=x-room;dg+=over;return over}
+$$('[data-a]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.a;let m='';
+ if(a==='laden'){if(dw>=LIM){m='<b>Geht nicht:</b> Die Wallet ist am Haltelimit (3.000 €). Mehr digitale Euro kannst du nicht halten – das Geld bleibt auf dem Girokonto.';}else{const x=Math.min(500,LIM-dw);dg-=x;dw+=x;m=`${eur(x)} vom Girokonto in die Wallet geladen.`+(x<500?' Mehr passt wegen des Haltelimits nicht hinein.':'')}}
+ if(a==='online'){if(dw<39.9){dw+=0;m='Zu wenig in der Wallet – lade zuerst Geld (Aktion 1). Geplant ist auch ein automatisches Nachladen vom Girokonto („umgekehrter Wasserfall“).'}else{dw-=39.9;who.push(['Hoodie online 39,90 €','dein Zahlungsdienstleister (z. B. deine Bank) und der Händler; die EZB sieht keine Identität („private by design“)']);m='Bezahlt – sofort und endgültig, wie mit Bargeld. Für dich gebührenfrei.'}}
+ if(a==='offline'){if(dw<10){m='Zu wenig in der Wallet.'}else{dw-=10;who.push(['10 € offline an Freundin','nur ihr beide – offline soll so privat sein wie Bargeld']);m='Ohne Internet übertragen: Handy an Handy. Funktioniert auch bei Funkloch oder Netzausfall. Zahlungen zwischen Privatpersonen sollen kostenlos sein.'}}
+ if(a==='mini'){if(dw<3.2){m='Zu wenig in der Wallet.'}else{dw-=3.2;who.push(['Bäckerei 3,20 €','Zahlungsdienstleister und Händler; EZB ohne Identität']);m='Kleinbetrag: Bis 10 € soll der Händler keine Gebühren zahlen – günstiger als manche Kartenzahlung.'}}
+ if(a==='oma'){const over=inWallet(400);who.push(['Oma 400 € (Eingang)','Zahlungsdienstleister von Oma und dir']);m=over?`${over<400?`Die Wallet ist fast voll: ${eur(400-over)} landen in der Wallet, `:'Die Wallet ist voll: '}${eur(over)} fließen automatisch auf dein Girokonto (<b>Wasserfall-Prinzip</b>). Du verlierst nichts – aber über dem Haltelimit bleibt das Geld Bankgeld.`:'400 € in die Wallet gebucht – unter dem Haltelimit.'}
+ if(a==='pleite')m=`Dein Girokonto ist Buchgeld der Bank: Es ist bis 100.000 € durch die gesetzliche Einlagensicherung geschützt. Dein digitaler Euro (${eur(dw)}) wäre dagegen <b>Zentralbankgeld</b> – wie Bargeld eine Forderung an die EZB, nicht an deine Bank. <b>Darum das Haltelimit:</b> Würden alle Menschen ihr Geld auf einmal in digitale Euro tauschen, fehlten den Banken Einlagen, um Kredite zu vergeben. Eine EZB-Simulation rechnet bei 3.000 € Limit mit bis zu 699 Mrd. € Abflüssen.`;
+ $('#dfb').innerHTML=m;ddraw()}));
+$('#dreset').addEventListener('click',()=>{dw=0;dg=4200;who=[];$('#dfb').textContent='';ddraw()});ddraw();
+/* ---------- Station 6: Zuordnen ---------- */
+const SQ=[['Wird von der Europäischen Zentralbank ausgegeben.','de','Nur der digitale Euro ist Zentralbankgeld. Bitcoin gibt niemand „heraus“ – neue Bitcoin entstehen durch Mining.'],
+ ['Die Menge ist auf 21 Millionen Stück begrenzt.','btc','So ist es im Bitcoin-Programm festgelegt. Rund 20,1 Mio. sind schon im Umlauf. Die Euro-Menge steuert die EZB.'],
+ ['Der Wert schwankt stark.','btc','Bitcoin verlor vom Hoch im Oktober 2025 bis Dezember 2026 rund 60 %. Ein digitaler Euro ist immer 1 € wert.'],
+ ['Existiert nur als Daten, nicht als Münze in der Hand.','both','Beide sind rein digital.'],
+ ['Offline-Zahlung von Handy zu Handy ist geplant.','de','Der digitale Euro soll auch ohne Internet funktionieren – wie Bargeld.'],
+ ['Alle Transaktionen stehen öffentlich in einer Blockchain.','btc','Jede Bitcoin-Zahlung ist für alle einsehbar – nur Adressen, keine Namen (pseudonym).'],
+ ['Die meisten Händler sollen es annehmen müssen.','de','Laut Einigung vom 10.12.2026 müssen die meisten Unternehmen ihn annehmen; Kleinstbetriebe, die nur Bargeld nehmen, sind ausgenommen.'],
+ ['Neue Einheiten entstehen durch Mining.','btc','Miner bekommen für einen neuen Block neue Bitcoin als Belohnung.'],
+ ['Kein Staat und keine Zentralbank steht dahinter.','btc','Bitcoin ist dezentral organisiert – es gibt niemanden, der für den Wert einsteht.'],
+ ['Wird in einer App bzw. Wallet aufbewahrt.','both','Beides nutzt Wallets – beim digitalen Euro über Bank oder Zahlungsdienstleister, bei Bitcoin mit eigenem privatem Schlüssel.'],
+ ['Es soll eine Obergrenze geben, wie viel man halten darf.','de','Das Haltelimit schützt die Banken davor, dass zu viel Geld abfließt.'],
+ ['Eine Fehlüberweisung kann niemand rückgängig machen.','btc','Bei Bitcoin gibt es keine zentrale Stelle, die eine Zahlung zurückbuchen könnte.'],
+ ['Grundlegende Nutzung soll für Verbraucher kostenlos sein.','de','Konto, Wallet und Zahlungen an Privatpersonen sollen kostenlos sein. Bei Bitcoin fallen Netzwerkgebühren an.'],
+ ['Kann für Betrug und Phishing missbraucht werden.','both','Betrüger versuchen es bei jedem Zahlungsmittel. Darum: Zugangsdaten nie weitergeben!']];
+let sqi=0,sqok=0;const L={btc:[],de:[],both:[]},NM={btc:'Bitcoin',de:'digitaler Euro',both:'beide'};
+function sqdraw(){if(sqi>=SQ.length){$('#sqc').innerHTML=`Fertig! ${sqok} von ${SQ.length} beim ersten Versuch richtig.`;$('#sqn').textContent='';$$('.bins button').forEach(b=>b.disabled=true)}else{$('#sqn').textContent=`Aussage ${sqi+1} von ${SQ.length}`;$('#sqc').textContent=SQ[sqi][0]}
+ for(const k in L)$('#l'+k).innerHTML=L[k].map(t=>`<li>${esc(t)}</li>`).join('')}
+let firstTry=true;
+$$('.bins button').forEach(b=>b.addEventListener('click',()=>{if(sqi>=SQ.length)return;const [t,k,w]=SQ[sqi];if(b.dataset.b===k){if(firstTry)sqok++;L[k].push(t);$('#sqfb').innerHTML=`<b class="okc">Richtig – ${NM[k]}.</b> ${w}`;sqi++;firstTry=true;sqdraw()}else{firstTry=false;$('#sqfb').innerHTML=`<b class="badc">Nicht ganz.</b> Denk noch einmal nach: ${w.split('.')[0]}… Versuche es erneut.`}}));
+sqdraw();
+/* ---------- Station 7: Mythen ---------- */
+const MY=[['Bitcoin ist völlig anonym.',false,'Falsch. Bitcoin ist pseudonym: Jede Zahlung steht öffentlich in der Blockchain. Sobald eine Adresse einer Person zugeordnet ist (z. B. über eine Krypto-Börse mit Ausweisprüfung), lässt sich alles zurückverfolgen.'],
+ ['Der digitale Euro soll das Bargeld abschaffen.',false,'Falsch. Zusammen mit dem digitalen Euro wurde eine Bargeld-Verordnung vereinbart: Geschäfte dürfen Bargeld nicht ablehnen, auch nicht mit „Kein Bargeld“-Schildern.'],
+ ['Der digitale Euro ist eine Kryptowährung wie Bitcoin.',false,'Falsch. Er ist Zentralbankgeld mit festem Wert (1:1 zum Euro), wird von der EZB ausgegeben und braucht kein Mining.'],
+ ['Die EZB kann sehen, was ich mit dem digitalen Euro kaufe.',false,'Laut Einigung nein: Die Zahlungen werden geprüft, ohne dass die EZB Zugriff auf die Identität der Nutzer hat. Deine Bank bzw. dein Zahlungsdienstleister kennt dich aber – wie heute auch.'],
+ ['Bitcoin ist in der EU völlig unreguliert.',false,'Falsch. Seit Ende 2024 gilt die EU-Verordnung MiCA: Krypto-Börsen und -Anbieter brauchen eine Zulassung und unterliegen der Aufsicht (in Deutschland BaFin). Den Kurs schützt das aber nicht.'],
+ ['Bitcoin verbraucht viel Strom, weil Mining absichtlich aufwendig ist.',true,'Stimmt. Proof of Work macht Betrug teuer – kostet aber Energie: rund 138 TWh pro Jahr, etwa 0,5 % des weltweiten Stroms (Cambridge 2025).'],
+ ['Mit dem digitalen Euro kann man schon heute bezahlen.',false,'Falsch. Die Regeln wurden am 10.12.2026 politisch vereinbart, Tests sind ab 2027 geplant, eine Ausgabe frühestens 2029.'],
+ ['Wer seinen privaten Schlüssel verliert, verliert seine Bitcoin.',true,'Stimmt. Ohne Schlüssel kann niemand mehr über die Coins verfügen – es gibt keine „Passwort vergessen“-Funktion.']];
+$('#myth').innerHTML=MY.map((m,i)=>`<div class="card"><p>„${m[0]}“</p><div class="row"><button class="btn ghost" data-my="${i}" data-v="1">Stimmt</button><button class="btn ghost" data-my="${i}" data-v="0">Mythos</button></div><div class="fb" id="my${i}"></div></div>`).join('');
+$('#myth').addEventListener('click',e=>{const b=e.target.closest('[data-my]');if(!b)return;const m=MY[b.dataset.my];const r=(b.dataset.v==='1')===m[1];$('#my'+b.dataset.my).innerHTML=`<b class="${r?'okc':'badc'}">${r?'Richtig erkannt.':'Daneben.'}</b> ${m[2]}`});
+/* ---------- Station 8: Fälle ---------- */
+const FA=[{t:'Der Finfluencer',d:'Ein Influencer mit 200.000 Followern wirbt: „Mit Coin XY verdoppelst du dein Geld in 30 Tagen – garantiert! Nur noch heute einsteigen!“',o:[['Schnell einsteigen, bevor es zu spät ist.',0,'Genau diesen Druck wollen Betrüger erzeugen.'],['Finger weg: Garantierte hohe Gewinne und Zeitdruck sind typische Warnzeichen für Betrug.',1,'Richtig. Keine Anlage kann hohe Gewinne garantieren. Influencer werden oft für Werbung bezahlt; manche Coins werden nur „hochgepumpt“, um sie danach teuer zu verkaufen.'],['Erst mal nur 50 € investieren.',0,'Auch 50 € sind bei einem Betrugssystem einfach weg.']]},
+ {t:'Das Konzertticket',d:'Lena will in zwei Wochen ein Ticket für 80 € kaufen. Ein Freund rät: „Leg das Geld bis dahin in Bitcoin an, dann wird es mehr!“',o:[['Gute Idee – Bitcoin steigt langfristig.',0,'Langfristig ist ungewiss – und Lena braucht das Geld schon in zwei Wochen. Anfang Dezember 2026 fiel der Kurs an einem Tag um 12 %.'],['Lieber nicht: Bei kurzer Frist zählen Sicherheit und Liquidität; der Kurs kann in zwei Wochen deutlich fallen.',1,'Richtig. Magisches Dreieck: Bitcoin hat höchstens Renditechancen, aber sehr wenig Sicherheit.'],['Egal, Bitcoin kann man überall zum Bezahlen nutzen.',0,'Kaum ein Ticketshop nimmt Bitcoin – und der Gegenwert in Euro schwankt.']]},
+ {t:'Der Stromausfall',d:'Ein ganzes Viertel hat stundenlang keinen Strom und kein Handynetz. Du willst beim Kiosk mit Notstrom etwas zu trinken kaufen.',o:[['Mit Bitcoin – das ist dezentral.',0,'Ohne Internet kannst du keine Bitcoin-Transaktion ins Netz senden.'],['Mit Bargeld – oder mit dem digitalen Euro offline, wenn das Handy noch Akku hat.',1,'Richtig. Bargeld funktioniert ganz ohne Technik; der digitale Euro soll offline von Gerät zu Gerät funktionieren.'],['Mit der Banking-App per Echtzeitüberweisung.',0,'Dafür braucht man Internet.']]},
+ {t:'Der Gebrauchtkauf',d:'Auf einer Kleinanzeigen-Plattform verlangt ein Verkäufer für ein Handy 300 € – „aber nur in Bitcoin, an diese Adresse“.',o:[['Kein Problem, Bitcoin ist sicher.',0,'Die Technik ist sicher – der Verkäufer nicht unbedingt. Eine Bitcoin-Zahlung kann niemand zurückholen.'],['Misstrauisch werden: Bei Bitcoin gibt es keinen Käuferschutz und keine Rückbuchung. Besser Übergabe mit Barzahlung oder ein Bezahldienst mit Käuferschutz.',1,'Richtig. Wer ausschließlich Krypto will, möchte oft nicht nachverfolgt werden.'],['Bitcoin schicken und das Handy per Post abwarten.',0,'Wenn nichts kommt, ist das Geld weg.']]}];
+$('#fall').innerHTML=FA.map((f,i)=>`<div class="card"><h3>${f.t}</h3><p>${f.d}</p>${f.o.map((o,j)=>`<button class="opt" data-f="${i}" data-o="${j}">${o[0]}</button>`).join('')}<div class="fb" id="fa${i}"></div></div>`).join('');
+$('#fall').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const f=FA[b.dataset.f],o=f.o[b.dataset.o];$$(`.opt[data-f="${b.dataset.f}"]`).forEach(x=>x.classList.remove('r','w'));b.classList.add(o[1]?'r':'w');$('#fa'+b.dataset.f).innerHTML=`<b class="${o[1]?'okc':'badc'}">${o[1]?'Gut entschieden.':'Überleg nochmal.'}</b> ${o[2]}`});
+/* ---------- Station 9: Urteil ---------- */
+const AR=['Europa wird unabhängiger von US-Kartenfirmen und Bezahldiensten','Kostenlose Grundnutzung, Kleinbeträge bis 10 € ohne Händlergebühren','Offline nutzbar – auch bei Netzausfall','Sicheres Zentralbankgeld, das nicht vom Zustand einer Bank abhängt','Sorge, dass der Staat Zahlungen überwachen könnte','Banken verlieren Einlagen und könnten weniger Kredite vergeben','Teure Einführung für Banken und Händler','Es gibt schon viele gute digitale Bezahlmöglichkeiten','Menschen ohne Konto oder mit wenig Digitalwissen erhalten Zugang über ausgewählte Stellen','Technik kann ausfallen oder gehackt werden'];
+let pool=AR.map((t,i)=>i),pro=[],con=[],sel=null;
+function adraw(){$('#pool').innerHTML=pool.map(i=>`<button class="${sel===i?'sel':''}" data-ar="${i}">${AR[i]}</button>`).join('')||'<span class="note">Alle Argumente verteilt.</span>';$('#lpro').innerHTML=pro.map(i=>`<li data-back="${i}">${AR[i]}</li>`).join('');$('#lcon').innerHTML=con.map(i=>`<li data-back="${i}">${AR[i]}</li>`).join('')}
+$('#pool').addEventListener('click',e=>{const b=e.target.closest('[data-ar]');if(b){sel=+b.dataset.ar;adraw()}});
+function mv(arr){if(sel===null)return;pool=pool.filter(i=>i!==sel);arr.push(sel);sel=null;adraw()}
+$('#topro').addEventListener('click',()=>mv(pro));$('#tocon').addEventListener('click',()=>mv(con));
+$('.arg').addEventListener('click',e=>{const li=e.target.closest('[data-back]');if(!li)return;const i=+li.dataset.back;pro=pro.filter(x=>x!==i);con=con.filter(x=>x!==i);pool.push(i);adraw()});
+$('#ucopy').addEventListener('click',async()=>{const t=`Pro: ${pro.map(i=>AR[i]).join('; ')}\nContra: ${con.map(i=>AR[i]).join('; ')}\n\nMein Urteil: ${$('#utext').value}`;try{await navigator.clipboard.writeText(t);$('#ucnote').textContent='Kopiert.'}catch(err){$('#ucnote').textContent='Kopieren nicht möglich – bitte Text markieren und mit Strg+C kopieren.'}});
+adraw();
+/* ---------- Station 10: Quiz ---------- */
+const Q=[['Was macht eine Blockchain fälschungssicher?',['Eine Bank prüft jede Zahlung','Jeder Block enthält den Hash des Vorgängers; eine Änderung macht alle folgenden Blöcke ungültig','Die Daten sind geheim'],1,'Die Verkettung über Hashes plus das aufwendige Mining machen nachträgliche Änderungen praktisch unmöglich.'],
+ ['Wer gibt den digitalen Euro aus?',['Die Europäische Zentralbank','Jede Bank selbst','Miner'],0,'Er wäre Zentralbankgeld – wie Bargeld.'],
+ ['Warum ist Bitcoin als Wertaufbewahrungsmittel problematisch?',['Er ist zu leicht zu fälschen','Sein Kurs schwankt stark','Er verliert durch Inflation an Wert, weil die EZB mehr druckt'],1,'Vom Höchststand im Oktober 2025 bis Dezember 2026 fiel der Kurs um rund 60 %.'],
+ ['Wozu dient das Haltelimit beim digitalen Euro?',['Damit die EZB Geld verdient','Damit Banken nicht zu viele Einlagen verlieren','Damit niemand mehr Bargeld nutzt'],1,'Banken brauchen Einlagen, um Kredite zu vergeben.'],
+ ['Was passiert, wenn du deinen privaten Bitcoin-Schlüssel verlierst?',['Die Bank schickt einen neuen','Die Bitcoin sind für immer unzugänglich','Die Bitcoin gehen automatisch zurück an den Absender'],1,'Es gibt keine zentrale Stelle, die helfen könnte.'],
+ ['Was bedeutet „pseudonym“ bei Bitcoin?',['Niemand kann Zahlungen sehen','Zahlungen sind öffentlich, aber nur mit Adressen statt Namen','Nur die Polizei sieht die Zahlungen'],1,'Wird eine Adresse einer Person zugeordnet, ist ihr ganzer Zahlungsverlauf sichtbar.'],
+ ['Welche Aussage zum digitalen Euro stimmt (Stand Dezember 2026)?',['Man kann ihn seit 2025 nutzen','EU-Parlament und Rat haben sich auf Regeln geeinigt; eine Ausgabe ist frühestens 2029 möglich','Er ersetzt 2027 das Bargeld'],1,'Einigung am 10.12.2026; Pilot ab 2027; Ausgabe frühestens 2029.'],
+ ['Was kritisieren Gegner beim Bitcoin-Mining besonders?',['Den hohen Stromverbrauch','Dass es zu schnell geht','Dass Banken daran verdienen'],0,'Rund 138 TWh pro Jahr laut Cambridge (2025).']];
+let qi=0,score=0,ans=false;
+function qdraw(){if(qi>=Q.length){$('#qz').innerHTML=`<div class="prog"><b style="width:100%"></b></div><h3>${score} von ${Q.length} richtig</h3><p>${score>=7?'Ausgezeichnet – du kannst Bitcoin und digitalen Euro sicher unterscheiden.':score>=5?'Gut! Schau dir die Stationen zu deinen Fehlern noch einmal an.':'Geh die Stationen 3 bis 7 noch einmal durch.'}</p><button class="btn" id="qre">Nochmal</button>`;return}
+ const[q,a]=Q[qi];ans=false;$('#qz').innerHTML=`<div class="prog"><b style="width:${qi/Q.length*100}%"></b></div><div class="note">Frage ${qi+1} von ${Q.length}</div><div class="q">${q}</div>${a.map((x,i)=>`<button class="a" data-i="${i}">${x}</button>`).join('')}<div id="qfb"></div>`}
+$('#qz').addEventListener('click',e=>{if(e.target.id==='qre'){qi=0;score=0;qdraw();return}if(e.target.id==='qnext'){qi++;qdraw();return}const b=e.target.closest('.a');if(!b||ans)return;ans=true;const[,,c,w]=Q[qi];const i=+b.dataset.i;if(i===c)score++;$$('#qz .a').forEach((x,j)=>{if(j===c)x.classList.add('r');else if(j===i)x.classList.add('w')});$('#qfb').innerHTML=`<p class="fb">${i===c?'<b>Richtig.</b> ':'<b>Nicht ganz.</b> '}${w}</p><button class="btn" id="qnext">${qi+1<Q.length?'Weiter':'Auswertung'}</button>`});
+qdraw();
+/* ---------- Navigation ---------- */
+const links=$$('#navrow a');const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+en.target.id))}),{rootMargin:'-40% 0px -55% 0px'});$$('section.band').forEach(s=>io.observe(s));
+}
+</script>
+</body>
+</html>
